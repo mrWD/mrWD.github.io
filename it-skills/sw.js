@@ -6,7 +6,7 @@
  * build starts from an empty cache and the old one is deleted. The server's API is another
  * origin and never cached here: the app keeps the courses and the progress itself.
  */
-var BUILD = '2d4907b-20261122161953';
+var BUILD = '69a5bb63-20261129181104';
 var CACHE = 'it-skills-' + BUILD;
 var SCOPE = new URL(self.registration.scope).pathname;
 
