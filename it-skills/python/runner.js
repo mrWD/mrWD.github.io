@@ -16,8 +16,9 @@
    * What a program may import beyond the standard library, by the name it imports: the packages
    * that ship with the app (plugins/with-python.js), loaded from beside the runtime the first
    * time a program needs one. Their own dependencies come with them, by Pyodide's lock file.
+   * jinja2 and markupsafe arrived in build 19 (`PYTHON_PACKAGE_SINCE` in src/engine/since.ts).
    */
-  var PACKAGES = { numpy: 'numpy', pandas: 'pandas', sklearn: 'scikit-learn', scipy: 'scipy' };
+  var PACKAGES = { numpy: 'numpy', pandas: 'pandas', sklearn: 'scikit-learn', scipy: 'scipy', jinja2: 'jinja2', markupsafe: 'markupsafe' };
 
   /**
    * The most a run may print, in bytes (`PYTHON_OUTPUT_LIMIT` in src/engine/runners/python.ts,
