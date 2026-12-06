@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T13:28:49Z",
+  "generated": "2026-12-06T13:39:45Z",
   "note": "Metrics differ per product — see the metric field. Not comparable.",
   "products": {
     "science-timeline": {
@@ -115,10 +115,10 @@
         "source": 6
       },
       "sources": {
-        "github_releases": 129
+        "github_releases": 175
       },
       "store": {
-        "count": 129,
+        "count": 175,
         "metric": "downloads"
       },
       "count": 58,
@@ -166,10 +166,10 @@
         "chrome": 1
       },
       "sources": {
-        "chrome": 125
+        "chrome": 127
       },
       "store": {
-        "count": 125,
+        "count": 127,
         "metric": "users"
       },
       "count": 1,
