@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T15:39:15Z",
+  "generated": "2026-12-09T18:00:54Z",
   "note": "Metrics differ per product — see the metric field. Not comparable.",
   "products": {
     "science-timeline": {
@@ -115,10 +115,10 @@
         "source": 6
       },
       "sources": {
-        "github_releases": 177
+        "github_releases": 178
       },
       "store": {
-        "count": 177,
+        "count": 178,
         "metric": "downloads"
       },
       "count": 58,
