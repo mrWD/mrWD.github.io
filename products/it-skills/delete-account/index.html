@@ -41,7 +41,7 @@
         </nav>
       </div>
 
-      <p class="eyebrow">Last updated 15 October 2026</p>
+      <p class="eyebrow">Last updated 11 December 2026</p>
       <h1 class="title">IT Skills — delete your account</h1>
       <p class="subtitle lead">
         How to delete your account in <b>IT Skills: Senior Path</b>, the app by Viktor Lavrov on
@@ -87,9 +87,10 @@
         <b>Profile → Backup</b> → paste it → <b>Restore from the backup</b> → <b>Restore</b>.
       </p>
       <p class="note">
-        Forgot the password? On the account screen choose <b>Sign in</b>, then
-        <b>Forgot your password?</b>: the app e-mails a 6-digit code to the account&rsquo;s
-        address. Or write to us, as below. Deleting the app or signing out does not delete the
+        Forgot the password? For now the server does not e-mail reset codes: write to us from
+        the account&rsquo;s address, and support gives you a code to enter after <b>Sign in</b> →
+        <b>Forgot your password?</b> → <b>I already have a code</b>. Or ask for the deletion by
+        e-mail, as below. Deleting the app or signing out does not delete the
         account: it stays on the server until you delete it.
       </p>
     </section>
@@ -127,7 +128,10 @@
         <li>all your progress, with its whole history: your name, goal and GitHub username, skill
           levels, lessons and tests, enrolled courses, the files and code of your course projects
           with their earlier versions, links to published projects, certificates, interview
-          results, XP, streak and the app&rsquo;s language.</li>
+          results, XP, streak and the app&rsquo;s language;</li>
+        <li>the practice sets you asked for;</li>
+        <li>the problem reports that name the account, and the records of the e-mails the server
+          sent, or wrote to its log, for it.</li>
       </ul>
       <p class="prose">
         Every device is signed out of the account. The device you delete it from in the app
@@ -143,13 +147,16 @@
           week.</li>
         <li><b>The server log</b> — lines saying that the account was created, signed in,
           changed or reset its password or was deleted, with the time and the random ids of the
-          account and its devices. No e-mail address, no password, no progress. Fly.io keeps the
-          log for 7 days.</li>
-        <li><b>Password-reset e-mails</b> — if we ever sent you a code, a copy of that e-mail
-          (your address and the code, which stopped working after 15 minutes) stays in the Gmail
-          mailbox it was sent from. We delete these copies within 30 days, and at once when we
-          delete an account at your request. If you asked for the deletion by e-mail, the
-          messages we exchanged about it stay there, as the record that it was done.</li>
+          account and its devices; no password and no progress. If you asked the app for a reset
+          code, the message the server wrote to the log instead of e-mailing it holds your address
+          and the code, which stopped working after 15 minutes. Fly.io keeps the log for 7
+          days.</li>
+        <li><b>Our mailbox</b> — if you wrote to us, the messages we exchanged stay in our Gmail
+          mailbox, as the record of what you asked and that it was done; a reset code support sent
+          you there stopped working after 60 minutes.</li>
+        <li><b>Records of actions in the administration area</b> — if support looked at or
+          deleted the account, the record of it names the account by its random id, never by its
+          e-mail address, and is kept for 13 months.</li>
         <li><b>The server&rsquo;s memory</b> — if you recently signed in or asked for a reset
           code, your e-mail and IP address may still be counted there against password guessing.
           They are never written anywhere, and are dropped some time after the count has filled

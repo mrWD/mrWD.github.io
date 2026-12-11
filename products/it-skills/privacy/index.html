@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>IT Skills — privacy policy</title>
-  <meta name="description" content="What IT Skills keeps and where. Without an account your progress stays on your device; with one, it is kept on the IT Skills server in Frankfurt to sync your devices. Password-reset codes are e-mailed through Gmail. No analytics, no advertising, no tracking." />
+  <meta name="description" content="What IT Skills keeps and where. Without an account your progress stays on your device; with one, it is kept on the IT Skills server in Frankfurt to sync your devices. Anonymous usage statistics only if you agree, problem reports only when you send one; the neural voice is made on your device. No advertising, no tracking." />
   <meta name="robots" content="index, follow" />
 
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
@@ -37,13 +37,15 @@
         </nav>
       </div>
 
-      <p class="eyebrow">Last updated 15 October 2026</p>
+      <p class="eyebrow">Last updated 11 December 2026</p>
       <h1 class="title">IT Skills — privacy policy</h1>
       <p class="subtitle lead">
         IT Skills works without an account, and then your progress stays on your device. An
         account is optional: it keeps your progress on the IT Skills server, hosted in Frankfurt,
-        so it syncs across your devices. The courses come from the same server either way. No
-        analytics, no advertising, no tracking.
+        so it syncs across your devices. The courses come from the same server either way. If you
+        agree when the app first asks, it also sends anonymous usage statistics — daily counts,
+        with no account or device identifier — and you can change your mind in Profile. No
+        advertising, no tracking.
       </p>
     </div>
   </header>
@@ -54,9 +56,10 @@
       <h2 id="scope" class="section-title">What this covers</h2>
       <p class="prose">
         This policy is about the <b>IT Skills app</b>, listed on the App Store and Google Play
-        as &ldquo;IT Skills: Senior Path&rdquo; — the iOS build distributed through TestFlight
-        and the Android build distributed through Google Play — and the IT Skills server behind
-        it, <code>itskills-api.fly.dev</code>. The site you are reading it on is covered
+        as &ldquo;IT Skills: Senior Path&rdquo; — the iOS build distributed through TestFlight,
+        the Android build distributed through Google Play and the web app at
+        mrwd.github.io/it-skills — and the IT Skills server behind it,
+        <code>itskills-api.fly.dev</code>. The site you are reading it on is covered
         separately by <a href="../../../legal/">Legal &amp; privacy</a>.
       </p>
       <p class="prose">
@@ -77,13 +80,24 @@
       <p class="prose">
         The app still talks to our server to get the courses: the course list, skills and goals
         when it starts, when you switch its language, and at most every ten minutes when you
-        come back to it; and a course when you enrol in it or open it. These requests say which
-        language the app is in, which course is wanted and whether in JavaScript or Python, and
-        which version of it the device already has. They carry no account, no device identifier
-        and nothing you entered. Like any website, our server and its host see the IP address a
-        request comes from; our server does not record these requests or that address — only a
-        request that fails with a server error is logged, with the path it asked for. That is why
-        the first start needs the internet; a course you have downloaded then works offline.
+        come back to it; a course when you enrol in it or open it; and, at most once an hour,
+        whether this version of the app needs an update. These requests say which language the
+        app is in, which course is wanted and whether in JavaScript or Python, which version of
+        it the device already has, and which version of the app is asking: its build number and
+        whether it runs on iOS, Android or the web. The server uses the app&rsquo;s version to
+        leave out exercises that version cannot run yet, and to tell an outdated version that an
+        update is needed. The requests carry no account, no device identifier and nothing you
+        entered. Like any website, our server and its host see the IP address a request comes
+        from; our server does not record these requests or that address — only a request that
+        fails with a server error is recorded, as described under
+        <a href="#logs">Server log</a>. That is why the first start needs the internet; a course
+        you have downloaded then works offline.
+      </p>
+      <p class="prose">
+        Two more things can leave your device without an account, each described below:
+        anonymous <a href="#usage-statistics">usage statistics</a>, if you agreed to them, and a
+        <a href="#reports">problem report</a>, when you send one. And if you choose to download the
+        <a href="#leaves">neural voice</a>, the app asks Hugging Face for its files.
       </p>
     </section>
 
@@ -101,7 +115,7 @@
           sign up.</li>
         <li><b>Your devices</b> — a record for every sign-in on a device: a random id, its model,
           such as &ldquo;iPhone 15 Pro&rdquo; or &ldquo;Pixel 8&rdquo; (never the name you gave
-          your phone), whether it runs iOS or Android, when it signed in, when it last connected
+          your phone), whether it runs iOS, Android or the web, when it signed in, when it last connected
           and when it was signed out. A sign-in is a random token of which the server keeps only
           a hash; one unused for 180 days stops working. Signing out ends the sign-in, but the
           device&rsquo;s record stays with the account.</li>
@@ -115,6 +129,13 @@
           certificates; your mock interview results — the track, the date, the score, the skills
           to work on and the skill levels your strongest answers earned, never the answers
           themselves; XP, your streak and the app&rsquo;s language.</li>
+        <li><b>Your practice sets</b> — asking for <b>More practice on this topic</b> in a
+          lesson&rsquo;s menu needs an account. The request says which course and lesson, the
+          language you read them in and whether in JavaScript or Python; the server keeps it with the
+          app&rsquo;s build number, when you asked, and the set of tasks once it is written, for
+          your account only. We write the set with the help of an AI model, from the lesson and
+          the official documentation of its topic; nothing about you or your account goes into
+          what the model is given. Which of its tasks you solved stays on your device.</li>
       </ul>
       <p class="prose">
         The server keeps your progress as a history of changes — each with its time on your
@@ -130,7 +151,8 @@
       </p>
       <p class="note">
         The code you type in a lesson&rsquo;s exercises is not kept anywhere — only the files of
-        course projects are — and your answers in a mock interview never leave the device. Course
+        course projects are, and an answer you choose to add to a problem report — and your
+        answers in a mock interview never leave the device. Course
         downloads are the same for everyone and are not linked to your account.
       </p>
     </section>
@@ -138,20 +160,35 @@
     <section class="section" aria-labelledby="reset">
       <h2 id="reset" class="section-title">Password reset</h2>
       <p class="prose">
-        If you forget your password, <b>Forgot your password?</b> on the sign-in screen sends a
-        6-digit code to the account&rsquo;s e-mail address. The server keeps only a hash of the
-        code, with its times and the tries spent on it. The code works once, for 15 minutes, and
-        takes at most 5 tries; an account takes at most 10 wrong codes a day. Setting a new
-        password with it signs every other device out of the account.
+        If you forget your password, <b>Forgot your password?</b> on the sign-in screen asks our
+        server for a 6-digit code for the account&rsquo;s e-mail address. The server keeps only a
+        hash of the code, with its times and the tries spent on it. The code works once, for 15
+        minutes, and takes at most 5 tries; an account takes at most 10 wrong codes a day. Setting
+        a new password with it signs every other device out of the account.
       </p>
       <p class="prose">
-        The e-mail is sent from our Gmail account, <code>lvigtor@gmail.com</code>, through
-        Google&rsquo;s mail servers. It holds your address and the code, in Russian if the app is
-        in Russian and in English otherwise. Gmail keeps a copy of every message sent from that
-        mailbox, and a message that cannot be delivered comes back to it. We delete these copies
-        within 30 days, and at once when we delete an account at your request; the code in them
-        stops working 15 minutes after it is sent.
-        This is the only e-mail the server sends: no newsletters, no marketing.
+        For now the server does not e-mail that code. Instead it writes the message it would
+        send — your address and the code, in Russian if the app is in Russian and in English
+        otherwise — to its log (see <a href="#logs">Server log</a>), and keeps the
+        message&rsquo;s text, which holds the code but not the address, in its database for one
+        hour, where support can read it. So if no code reaches you, write to us from the
+        account&rsquo;s address. A reset code is the only e-mail the server would ever send you:
+        no newsletters, no marketing.
+      </p>
+      <p class="prose">
+        If you write to us because you cannot reset your password yourself, support can give you
+        a reset code once you have confirmed the request from the account&rsquo;s address. It
+        works like the code above, but for 60 minutes: in the app, tap <b>Forgot your
+        password?</b>, then <b>I already have a code</b>. We see it once, when we make it, and
+        send it in our reply; the server keeps only its hash. Asking the app for a new code
+        replaces it.
+      </p>
+      <p class="prose">
+        For every e-mail the server sends — or, as now, writes to its log instead — it records
+        which account it was for, what kind of message it was, its language, when, and whether
+        the mail server accepted it or the error it gave: never the address, and the code only in
+        a reset message&rsquo;s text, for the hour above. These records are kept for 30 days and
+        deleted with the account.
       </p>
     </section>
 
@@ -170,10 +207,92 @@
       </p>
       <p class="prose">
         Your code runs on the device, Python included. Interview answers are scored on the
-        device by matching key terms, not by an online AI service. A lesson you listen to is read
-        aloud by your device&rsquo;s speech engine; some of its voices may work online, under the
-        terms of the engine&rsquo;s maker. Links you tap open in your browser, and sharing a
-        certificate or copying a backup happen only when you choose to.
+        device by matching key terms, not by an online AI service. Links you tap open in your
+        browser, and sharing a certificate or copying a backup happen only when you choose to.
+      </p>
+      <p class="prose">
+        A lesson you listen to is read aloud in one of two ways. Your device&rsquo;s own speech
+        engine — in the web app, your browser&rsquo;s — reads it unless you have downloaded the
+        neural voice, and it always reads exercises; some of its voices may work online, under the
+        terms of the engine&rsquo;s maker. The <b>neural voice</b> (<b>Profile → Neural
+        voice</b>) is the Supertonic 3 model by Supertone Inc. Only if you choose to download it,
+        the app fetches the model&rsquo;s files once, straight from Hugging Face
+        (<code>huggingface.co</code>, which may hand them out through its content delivery
+        network): about 145 MB on a phone, about 399 MB in a browser — where it is offered only
+        if the browser can run it. The request goes from your device to Hugging Face, never
+        through us, and carries no account, no identifier of ours and nothing you entered; like
+        any download, Hugging Face sees the IP address it comes from and the kind of device or
+        browser, and its own privacy policy applies to that. The voice is then made on your
+        device: the text of a lesson never leaves it, and nothing about the voice is sent to us.
+        In the web app, the program that runs the model (onnxruntime-web) comes from the same
+        site as the rest of the app. <b>Delete</b> on the same card removes the model&rsquo;s files
+        from the device.
+      </p>
+    </section>
+
+    <section class="section" aria-labelledby="reports">
+      <h2 id="reports" class="section-title">Reporting a problem</h2>
+      <p class="prose">
+        <b>Report a problem</b> is in a lesson&rsquo;s menu and beside exercises, module tests
+        and course projects. A report sends our server what it is about — the course, the lesson and the
+        exercise, the language they were shown in, JavaScript or Python, and the version of the
+        course on your device — the kind of problem you picked, what you wrote, and the
+        app&rsquo;s build number, platform and language. Two things go with it only if you tick
+        them: your answer (the code you typed or the options you chose; on a course project, its
+        files), and, when you are signed in, your account, so that we can reply to its e-mail
+        address. Without the second, a report has no account or device identifier, and we cannot
+        answer it. Please don&rsquo;t write personal details in the message.
+      </p>
+      <p class="prose">
+        The people who maintain the courses read reports to fix them, and support reads them to
+        answer you; only support sees which account a report names. A report waiting to be sent
+        is kept on the device until it can be. We keep a report until 12 months after we have
+        dealt with it; one that names your account is deleted with the account.
+      </p>
+    </section>
+
+    <section class="section" aria-labelledby="usage-statistics">
+      <h2 id="usage-statistics" class="section-title">Usage statistics</h2>
+      <p class="prose">
+        The app asks you once, when you first start it — or, if you used it before, the first
+        time you open a version that has this — whether it may send anonymous usage statistics.
+        Until you answer, and if you answer no, it counts and sends nothing; closing the question
+        without an answer counts as no. If you agree, the app counts a few things you do in it, on
+        your device, and sends the counts of each day to our server when you open the app on a
+        later day. A day&rsquo;s counts hold:
+      </p>
+      <ul class="prose">
+        <li>the day — a date, never a time — the app&rsquo;s build number, whether it runs on
+          iOS, Android or the web, and the app&rsquo;s language;</li>
+        <li>for each course you studied that day: whether you enrolled in it that day, the
+          language its lessons were shown in and whether in JavaScript or Python; how many times
+          you opened and completed each lesson; and for each exercise you answered, how many times
+          you took it up, how many of those ended solved, and how many were solved at the first
+          attempt;</li>
+        <li>whether they are the device&rsquo;s first counts of that week and of that month, so
+          that we can count how many devices use the app in a week or a month without telling
+          devices apart.</li>
+      </ul>
+      <p class="prose">
+        They carry no account, no device identifier, no name and nothing you typed — not your
+        answers, your code or your progress. Each day&rsquo;s counts come with a random number
+        made for them alone, which our server keeps for 8 days only to recognise counts sent
+        twice. The server adds the counts into daily totals — per app version, platform and
+        language, and per course, lesson and exercise with the language and code language they
+        were shown in — and keeps nothing else of them. It does not record the IP address they
+        come from; it uses it, in memory only, to limit how often counts can be sent. The totals
+        are not linked to any account or device. We use them to find exercises that are too hard
+        or broken, lessons people give up on, and which versions of the app are still in use, and
+        keep them for 25 months.
+      </p>
+      <p class="prose">
+        Counts not sent yet stay in the app&rsquo;s storage on the device; counts older than 7
+        days are deleted unsent. We count them only with your consent (GDPR art. 6(1)(a)).
+        <b>Profile → Usage statistics</b> changes your answer at any time: turning it off
+        withdraws your consent, and the app then stops counting, deletes the counts it has not
+        sent and sends nothing more. Turned on again, it starts from zero. Your answer is kept
+        only on the device. Counts already sent cannot be deleted at your request, because nothing
+        in them tells which device sent them.
       </p>
     </section>
 
@@ -184,12 +303,17 @@
         storage. The sign-in to your account and the GitHub personal access token, if you give
         one, are kept apart from everything else, in the iOS Keychain or the Android Keystore.
         They work only on this device: a backup does not bring them to another one, and the token
-        is never sent to our server.
+        is never sent to our server. Usage statistics not sent yet, problem reports waiting for a
+        connection, and the practice sets you asked for are kept in the app&rsquo;s storage too.
+        So is the neural voice, if you downloaded it: its model takes about 145 MB, and on iOS it
+        is kept out of the iCloud backup. Which voice reads your lessons stays on the device: it
+        is not part of your progress or of a backup.
       </p>
       <p class="prose">
         Signing out removes your progress and the token from the device; the progress stays in
         the account. If some changes could not be sent yet, the app asks first, and
-        <b>Sign out anyway</b> loses them. Downloaded courses stay on the device.
+        <b>Sign out anyway</b> loses them. Downloaded courses and the neural voice stay on the
+        device.
       </p>
       <p class="prose">
         Deleting the app deletes its storage, with two exceptions that belong to your phone, not
@@ -200,9 +324,44 @@
       <p class="prose">
         In the browser, at mrwd.github.io/it-skills, the same things live in the browser&rsquo;s
         storage for mrwd.github.io: your progress and the sign-in in its local storage, the
-        downloaded courses in its database (IndexedDB), and a copy of the app&rsquo;s own files
-        so that it opens offline. A GitHub token is kept only in memory and is gone when the tab
-        is closed. Clearing the site&rsquo;s data in the browser deletes all of it.
+        downloaded courses in its database (IndexedDB), the neural voice, if you downloaded it,
+        in its cache storage (about 399 MB), and a copy of the app&rsquo;s own files so that it
+        opens offline. A GitHub token is kept only in memory and is gone when the tab is closed.
+        Clearing the site&rsquo;s data in the browser deletes all of it.
+      </p>
+    </section>
+
+    <section class="section" aria-labelledby="staff">
+      <h2 id="staff" class="section-title">Who on our side can see it</h2>
+      <p class="prose">
+        Viktor Lavrov runs IT Skills. People who help him — course authors and support — may be
+        given access to an administration area of our server. Each of them signs in with their own
+        password and a one-time code from an authenticator app, and sees only what their role
+        needs.
+      </p>
+      <ul class="prose">
+        <li><b>Support</b> can look up an account by its exact e-mail address, or by the id of
+          the account, a device or a problem report, to answer a request from you. They see the
+          e-mail address, when the account was created and when its address was confirmed, its
+          devices (model, platform and dates), when it last synced, and a summary of your
+          progress: your XP and streak, how many lessons, module tests and projects you completed,
+          how many certificates and mock interviews you have, the courses you are enrolled in and
+          how far you got in each, and the app&rsquo;s language. They do not see your project
+          files, your answers, your certificates and interview results themselves, or your name
+          and GitHub username — only whether you set them. They can sign your devices out, give
+          you a reset code, and delete the account when you ask; they read problem reports, with
+          the account a report names, and the records of the e-mails for the account, including,
+          within its hour, a reset message&rsquo;s text.</li>
+        <li><b>Course authors</b> read problem reports, without the account, and see the usage
+          statistics totals. They do not see accounts.</li>
+        <li><b>Viktor</b>, as the owner, can see everything described in this policy, and makes
+          a copy of everything an account holds when you ask for one.</li>
+      </ul>
+      <p class="prose">
+        Every action taken in the administration area, and every look at an account, is recorded
+        with who did it and when. These records name an account by its random id, never by its
+        e-mail address, and are kept for 13 months. Everyone with access acts on our instructions
+        and keeps what they see confidential.
       </p>
     </section>
 
@@ -210,8 +369,9 @@
       <h2 id="processors" class="section-title">Who else handles it</h2>
       <p class="prose">
         Fly.io, Inc. hosts the server and its database in Frankfurt, and keeps the
-        database&rsquo;s daily backups, as our processor. Google provides the Gmail account the
-        reset e-mail is sent from; it receives your address and the code and keeps them under
+        database&rsquo;s daily backups and the server&rsquo;s log, as our processor. Google
+        provides our mailbox, <code>lvigtor@gmail.com</code>: what you write to us and our
+        replies — a reset code that support gives you included — are kept there under
         Google&rsquo;s own terms and privacy policy, in Google&rsquo;s data centres, which may be
         outside the EU. Fly.io, Inc. and Google LLC are US companies, and both take part in the
         EU&ndash;U.S. Data Privacy Framework.
@@ -222,13 +382,12 @@
         private network. The database can be reached only from that private network, and its
         disk is encrypted. This is not end-to-end encryption: our server reads what the app sends
         it, and your e-mail address, name and progress are stored as they are, protected by the
-        disk&rsquo;s encryption and by who can reach the server. The reset e-mail leaves our
-        server for Google encrypted (TLS).
+        disk&rsquo;s encryption and by who can reach the server.
       </p>
       <p class="prose">
         Like any server, ours sees the IP address each request comes from. It uses it for one
-        thing: to limit how often one address can create an account, sign in, or ask for or
-        enter a reset code. For the same reason it counts sign-ins and reset codes per e-mail
+        thing: to limit how often one address can create an account, sign in, ask for or enter a
+        reset code, send usage statistics or send a problem report. For the same reason it counts sign-ins and reset codes per e-mail
         address, and requests per account. These counts are kept only in the server&rsquo;s
         memory (the wrong reset codes of an account are counted with the code, above), never
         written to its database or its log. An address is dropped some time after
@@ -245,14 +404,24 @@
     <section class="section" aria-labelledby="logs">
       <h2 id="logs" class="section-title">Server log</h2>
       <p class="prose">
-        The server writes a line to its log when an account is created, a device signs in, a
-        password is changed or reset, or an account is deleted. The line holds the time and the
-        random ids of the account and, where there is one, the device — no e-mail address, no
-        password, no IP address and no progress. A sent reset e-mail is logged without the
-        address; a failed one with the mail server&rsquo;s error, from which the address is cut
-        out. A request turned away for coming too often is logged with the limit it hit, not with
-        who sent it. An error is logged with the kind of request that failed and where the server
-        broke, not with what the request carried. Fly.io keeps the log for 7 days.
+        The server writes a line to its log when an account is created, a device signs in or is
+        signed out, a password is changed or reset, or an account is deleted. The line holds the
+        time and the random ids of the account and, where there is one, the device — no e-mail
+        address, no password, no IP address and no progress. A request for a practice set is
+        logged with the set&rsquo;s random id, the course and the lesson, without the account. The
+        one exception is a password reset: while the server sends no e-mail (see
+        <a href="#reset">Password reset</a>), the message it would have sent — your address and
+        the code — is written to the log instead. A request turned away for coming too often is
+        logged with the limit it hit, not with who sent it. An error is logged with the kind of
+        request that failed, the path it asked for and where the server broke, not with what the
+        request carried. Fly.io keeps the log for 7 days.
+      </p>
+      <p class="prose">
+        A request that fails with a server error is also recorded in the server&rsquo;s database:
+        the kind of request — its method and route, such as POST /v1/sync, without the ids in it —
+        the app&rsquo;s build number and platform, the time and where the server broke; not what
+        the request carried, not the account and not the address it came from. These records are
+        kept for 30 days, and only the last 1,000 of them.
       </p>
     </section>
 
@@ -265,14 +434,27 @@
         <li><b>Sign-ins</b> — until you sign out, until a password change signs the device out,
           or until 180 days after their last use. The token&rsquo;s record is then deleted within about a
           week; the device&rsquo;s record stays with the account.</li>
-        <li><b>A reset code</b> — works for 15 minutes. Its record (the hash, times and tries)
-          stays until you ask for a new code, change the password in the app or delete the
-          account.</li>
-        <li><b>Copies of reset e-mails</b> — in our Gmail mailbox; we delete them within 30 days,
-          and at once when we delete an account at your request.</li>
+        <li><b>A reset code</b> — works for 15 minutes, or 60 minutes when support gives it to
+          you. Its record (the hash, times and tries) stays until you ask for a new code, change
+          the password in the app or delete the account.</li>
+        <li><b>Reset messages the server writes instead of sending them</b> — in the server log,
+          for the 7 days Fly.io keeps it; their text, with the code, in the database for one
+          hour.</li>
+        <li><b>Practice sets</b> — until you delete the account.</li>
+        <li><b>Problem reports</b> — until 12 months after we dealt with them; one that names
+          your account is deleted with the account.</li>
+        <li><b>Records of e-mails</b> — 30 days, or until the account is deleted.</li>
+        <li><b>Usage statistics</b> — the daily totals for 25 months; the random number that
+          came with a day&rsquo;s counts for 8 days; counts not sent yet, on the device, for at
+          most 7 days.</li>
         <li><b>IP and e-mail addresses counted against guessing</b> — in memory only, as
           above.</li>
+        <li><b>Server errors recorded in the database</b> — 30 days, and only the last
+          1,000.</li>
+        <li><b>Records of actions in the administration area</b> — 13 months.</li>
         <li><b>The server log</b> — for the 7 days Fly.io keeps it.</li>
+        <li><b>The neural voice</b> — on your device until you delete it in Profile, or delete
+          the app (in the browser: the site&rsquo;s data).</li>
         <li><b>Backups</b> — Fly.io copies the database disk every day and keeps each copy for
           five days, encrypted like the disk itself. What you delete is gone from them within
           about a week.</li>
@@ -284,7 +466,8 @@
       <p class="prose">
         In the app, <b>Profile → Account → Delete account</b> deletes your account at once, with
         everything the server keeps for it: the e-mail, the password hash, your devices and
-        sign-ins, reset codes, and all your progress with its history. Step by step, and how to
+        sign-ins, reset codes, all your progress with its history, your practice sets, the problem
+        reports that name the account and the records of the e-mails for it. Step by step, and how to
         ask us by e-mail instead: <a href="../delete-account/">Delete your account</a>.
       </p>
       <p class="prose">
@@ -301,6 +484,11 @@
         account.
       </p>
       <p class="prose">
+        <b>Profile → Usage statistics</b> turns the anonymous statistics on and off; turning them
+        off withdraws your consent and deletes the counts not sent yet. <b>Profile → Neural
+        voice → Delete</b> removes the voice&rsquo;s model from the device.
+      </p>
+      <p class="prose">
         You can change your name, goal and GitHub username in the app. The app cannot change the
         e-mail address: write to us, confirm the change from the old and the new address, and we
         change it. <b>Profile → Copy the backup</b> gives you
@@ -312,9 +500,12 @@
         take it elsewhere, or to restrict or object to how we use it — write to
         <a href="mailto:lvigtor@gmail.com">lvigtor@gmail.com</a>. If the request is about your
         account, we first write to the account&rsquo;s address and act once you confirm from
-        it. We answer within one month. We keep account data to give you what you signed up for
-        (the contract, GDPR art. 6(1)(b)); we count IP and e-mail addresses against password guessing and keep the server
-        log to keep accounts and the server safe (legitimate interest, art. 6(1)(f)). You can
+        it. We answer within one month. We keep account data, practice sets included, to give you
+        what you signed up for (the contract, GDPR art. 6(1)(b)); we count IP and e-mail addresses
+        against password guessing, and keep the server log and the records of actions in the
+        administration area, to keep accounts and the server safe, and we read problem reports to
+        improve the courses (legitimate interest, art. 6(1)(f)); usage statistics are counted
+        only with your consent (art. 6(1)(a)), which you can withdraw in Profile at any time. You can
         also complain to a data protection authority, for example the one where you live —
         <a href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en" target="_blank" rel="noopener">the EU authorities</a>.
       </p>
@@ -334,16 +525,24 @@
       <h2 id="permissions" class="section-title">Permissions</h2>
       <p class="prose">
         The app asks for no permissions: no camera, microphone, photos, contacts, location or
-        notifications.
+        notifications. On Android, the store also lists permissions that are granted at
+        installation without asking — internet access, for one, and, from the version with the
+        neural voice, keeping the device awake during a download and downloading without a
+        notification, which come with a file library the voice uses.
       </p>
     </section>
 
     <section class="section" aria-labelledby="analytics">
-      <h2 id="analytics" class="section-title">Analytics</h2>
+      <h2 id="analytics" class="section-title">Analytics and crash reporting</h2>
       <p class="prose">
-        None. No page views, no analytics events, no advertising identifiers and no crash
-        reporting of our own: the app contains no analytics, advertising or crash-reporting code.
-        What the server keeps is described above and is used only to run your account.
+        No analytics or advertising services, no advertising identifiers and no crash reporting
+        of our own: the app uses no third-party analytics, advertising or crash-reporting code.
+        The library that runs the neural voice on a phone can count its downloads for its maker;
+        the app turns that off and never uses its downloader. The
+        <a href="#usage-statistics">usage statistics</a> described above are counted by
+        the app&rsquo;s own code, only if you agree, and sent only to our server. Apart from them,
+        what the server keeps is described above, and is used only to run your account and the
+        courses.
       </p>
     </section>
 
