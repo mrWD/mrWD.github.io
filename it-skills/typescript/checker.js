@@ -375,7 +375,11 @@
         if (options.declaration && all.length === configured) all = all.concat(program.getDeclarationDiagnostics());
       }
       var result = report(ts.sortAndDeduplicateDiagnostics(all), cwd, program);
-      if (request.emit) result.js = emit(program, options, cwd);
+      if (request.emit) {
+        var emitted = emit(program, options, cwd);
+        result.js = emitted.js;
+        result.maps = emitted.maps;
+      }
       return result;
     }
 
@@ -391,11 +395,25 @@
           return '\n';
         },
       };
+      var errors = diagnostics.filter(function (d) {
+        return d.category === ts.DiagnosticCategory.Error;
+      }).length;
       return {
         diagnostics: diagnostics.map(function (d) {
           return plain(ts, d, cwd);
         }),
         text: ts.formatDiagnostics(diagnostics, format).replace(/\n$/, ''),
+        // As tsc prints them in a terminal: each error with its line and a squiggle under the place, then the count.
+        pretty: (
+          diagnostics
+            .map(function (d) {
+              // tsc reports each one on its own, followed by a newline.
+              return ts.formatDiagnosticsWithColorAndContext([d], format) + '\n';
+            })
+            .join('') + ts.getErrorSummaryText(errors, ts.getFilesInErrorForSummary(diagnostics), '\n', format)
+        )
+          .replace(ANSI, '')
+          .replace(/\n+$/, ''),
         files: program
           ? program
               .getRootFileNames()
@@ -420,7 +438,8 @@
         preserveConstEnums: true,
         importHelpers: false,
         noEmitHelpers: false,
-        sourceMap: false,
+        // The map leads an error the program throws back to the line of TypeScript it came from.
+        sourceMap: true,
         inlineSourceMap: false,
         declaration: false,
         noEmit: false,
@@ -428,14 +447,17 @@
         rootDir: undefined,
       });
       var js = {};
+      var maps = {};
       program.getRootFileNames().forEach(function (file) {
         if (/\.d\.(c|m)?ts$/.test(file) || !TS_FILE.test(file)) return;
         var source = program.getSourceFile(file);
         if (!source) return;
         var out = ts.transpileModule(source.text, { compilerOptions: run, fileName: file, reportDiagnostics: false });
-        js[jsName(relative(cwd, file))] = out.outputText;
+        var name = jsName(relative(cwd, file));
+        js[name] = out.outputText.replace(/\n\/\/# sourceMappingURL=[^\n]*\s*$/, '\n');
+        if (out.sourceMapText) maps[name] = JSON.parse(out.sourceMapText).mappings;
       });
-      return js;
+      return { js: js, maps: maps };
     }
 
     /** `tsc` with these arguments, in the request's folder. */

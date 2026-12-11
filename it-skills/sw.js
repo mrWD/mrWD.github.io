@@ -4,9 +4,11 @@
  * when it does not; every other file of the app — the bundle, fonts, images, Python — from the
  * cache once fetched. scripts/release-web.sh stamps each build into the cache's name, so a new
  * build starts from an empty cache and the old one is deleted. The server's API is another
- * origin and never cached here: the app keeps the courses and the progress itself.
+ * origin and never cached here: the app keeps the courses and the progress itself. So is the
+ * neural voice's model (Hugging Face): the app keeps it in a cache of its own (`neural-voice-*`,
+ * src/components/listen/neural/files.web.ts), which this worker neither fills nor deletes.
  */
-var BUILD = 'acd7491d-20261205122617';
+var BUILD = '090bb205-20261211161354';
 var CACHE = 'it-skills-' + BUILD;
 var SCOPE = new URL(self.registration.scope).pathname;
 

@@ -348,11 +348,23 @@ def _exit_status(e):
     return 1
 
 
+def _runtimes(frame):
+    """
+    Whether a frame is the runtime's own, not the learner's nor Python's: this module, Pyodide's
+    Python, or the host's JavaScript — a call into the page (`js.…`) that the host refused shows
+    the frames of seal.js or runner.js, named by their path or address, in the traceback.
+    """
+    name = frame.filename
+    if name == __file__ or "/site-packages/_pyodide/" in name or "/site-packages/pyodide/" in name:
+        return True
+    return not (name.endswith(".py") or name.startswith("<"))
+
+
 def shown(e):
     """
-    The traceback as Python prints it, from the learner's first frame on. The frames of this
-    module, which runs an `asyncio.run()` of the program's, are left out of every exception
-    of it, chained or grouped.
+    The traceback as Python prints it, from the learner's first frame on. The frames of the
+    runtime — this module, which runs an `asyncio.run()` of the program's, Pyodide's and the
+    host's JavaScript — are left out of every exception of it, chained or grouped.
     """
     te = traceback.TracebackException.from_exception(e)
     stack = list(te.stack)
@@ -365,7 +377,7 @@ def shown(e):
         if id(one) in seen:
             continue
         seen.add(id(one))
-        one.stack = traceback.StackSummary.from_list([frame for frame in one.stack if frame.filename != __file__])
+        one.stack = traceback.StackSummary.from_list([frame for frame in one.stack if not _runtimes(frame)])
         todo.extend(other for other in (one.__cause__, one.__context__, *(getattr(one, "exceptions", None) or ())) if other is not None)
     return "".join(te.format()).rstrip("\n")
 
