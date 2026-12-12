@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>IT Skills — privacy policy</title>
-  <meta name="description" content="What IT Skills keeps and where. Without an account your progress stays on your device; with one, it is kept on the IT Skills server in Frankfurt to sync your devices. Anonymous usage statistics only if you agree, problem reports only when you send one; the neural voice is made on your device. No advertising, no tracking." />
+  <meta name="description" content="What IT Skills keeps and where. Without an account your progress stays on your device; with one, it is kept on the IT Skills server in Frankfurt to sync your devices. Anonymous usage statistics only if you agree, problem reports only when you send one; the neural voice is made on your device; confirmation and password-reset e-mails go through Gmail. No advertising, no tracking." />
   <meta name="robots" content="index, follow" />
 
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
@@ -37,7 +37,7 @@
         </nav>
       </div>
 
-      <p class="eyebrow">Last updated 11 December 2026</p>
+      <p class="eyebrow">Last updated 12 December 2026</p>
       <h1 class="title">IT Skills — privacy policy</h1>
       <p class="subtitle lead">
         IT Skills works without an account, and then your progress stays on your device. An
@@ -110,9 +110,8 @@
       </p>
       <ul class="prose">
         <li><b>Your account</b> — your e-mail address; your password, stored only as a salted
-          scrypt hash, never as the password itself; and when you confirmed the address with a
-          password-reset code, if you ever did. We do not check that an address is yours when you
-          sign up.</li>
+          scrypt hash, never as the password itself; and when you confirmed that the address is yours — with the code or the link of the
+          confirmation e-mail, or with a password-reset code.</li>
         <li><b>Your devices</b> — a record for every sign-in on a device: a random id, its model,
           such as &ldquo;iPhone 15 Pro&rdquo; or &ldquo;Pixel 8&rdquo; (never the name you gave
           your phone), whether it runs iOS, Android or the web, when it signed in, when it last connected
@@ -157,6 +156,22 @@
       </p>
     </section>
 
+    <section class="section" aria-labelledby="confirm">
+      <h2 id="confirm" class="section-title">Confirming your e-mail</h2>
+      <p class="prose">
+        When you create an account with an e-mail address, the server sends one e-mail to it: a
+        6-digit code to enter in the app, and a link to a page of our server with a
+        <b>Confirm</b> button. Either one confirms that the address is yours; until then the
+        account works as before. The server keeps only hashes of the code and of the link, with
+        the address and language the e-mail went in, its times and the tries spent. The code works
+        once, for 15 minutes, and takes at most 5 tries (an account takes at most 10 wrong codes a
+        day); the link works once, for 7 days, and opening it changes nothing until you press
+        Confirm. A new e-mail replaces both; the record goes 7 days after the last one, or with the
+        account. The e-mail is sent the way the reset code is, below, in Russian, German or
+        English, as the app is.
+      </p>
+    </section>
+
     <section class="section" aria-labelledby="reset">
       <h2 id="reset" class="section-title">Password reset</h2>
       <p class="prose">
@@ -167,13 +182,11 @@
         a new password with it signs every other device out of the account.
       </p>
       <p class="prose">
-        For now the server does not e-mail that code. Instead it writes the message it would
-        send — your address and the code, in Russian if the app is in Russian and in English
-        otherwise — to its log (see <a href="#logs">Server log</a>), and keeps the
-        message&rsquo;s text, which holds the code but not the address, in its database for one
-        hour, where support can read it. So if no code reaches you, write to us from the
-        account&rsquo;s address. A reset code is the only e-mail the server would ever send you:
-        no newsletters, no marketing.
+        The server e-mails the code to the account&rsquo;s address, in Russian, German or
+        English, as the app is, through our Gmail account (see
+        <a href="#processors">Who else handles it</a>). If no code reaches you, write to us from
+        the account&rsquo;s address. These two — the confirmation and the reset code — are the
+        only e-mails the server sends you: no newsletters, no marketing.
       </p>
       <p class="prose">
         If you write to us because you cannot reset your password yourself, support can give you
@@ -184,11 +197,11 @@
         replaces it.
       </p>
       <p class="prose">
-        For every e-mail the server sends — or, as now, writes to its log instead — it records
-        which account it was for, what kind of message it was, its language, when, and whether
-        the mail server accepted it or the error it gave: never the address, and the code only in
-        a reset message&rsquo;s text, for the hour above. These records are kept for 30 days and
-        deleted with the account.
+        For every e-mail the server sends it records which account it was for, what kind of
+        message it was, its language, when, and whether the mail server accepted it, the error it
+        gave (with addresses masked) or that the server held it back under the limits described in
+        <a href="#processors">Who else handles it</a>: never the address and never the code. These
+        records are kept for 30 days and deleted with the account.
       </p>
     </section>
 
@@ -373,7 +386,9 @@
         provides our mailbox, <code>lvigtor@gmail.com</code>: what you write to us and our
         replies — a reset code that support gives you included — are kept there under
         Google&rsquo;s own terms and privacy policy, in Google&rsquo;s data centres, which may be
-        outside the EU. Fly.io, Inc. and Google LLC are US companies, and both take part in the
+        outside the EU. The server sends its e-mails — the confirmation and the reset code —
+        through the same Gmail account, so Google receives your address, the code and the
+        confirmation link. Fly.io, Inc. and Google LLC are US companies, and both take part in the
         EU&ndash;U.S. Data Privacy Framework.
       </p>
       <p class="prose">
@@ -396,6 +411,17 @@
         then it can stay in memory for days.
       </p>
       <p class="prose">
+        To keep the server from being used to flood a mailbox, it also counts the e-mails it sends
+        to each address, in its database: under a one-way hash of the address (SHA-256), never the
+        address itself, with the time of the last e-mail. An address not yet confirmed gets at most
+        one confirmation e-mail and one reset code a day; a confirmed one at most three reset
+        codes, then one an hour. This record is deleted 48 hours after the last e-mail. When an
+        e-mail cannot be delivered, the address&rsquo;s hash is marked so that the server stops
+        writing to it; the mark stays until we remove it, and is deleted with the account. The
+        server also counts all the e-mails it sends in an hour and in a day, without any address,
+        and sends no more once a limit is reached.
+      </p>
+      <p class="prose">
         Nobody else gets your data. We do not sell it, share it, or use it for advertising or
         tracking.
       </p>
@@ -408,10 +434,9 @@
         signed out, a password is changed or reset, or an account is deleted. The line holds the
         time and the random ids of the account and, where there is one, the device — no e-mail
         address, no password, no IP address and no progress. A request for a practice set is
-        logged with the set&rsquo;s random id, the course and the lesson, without the account. The
-        one exception is a password reset: while the server sends no e-mail (see
-        <a href="#reset">Password reset</a>), the message it would have sent — your address and
-        the code — is written to the log instead. A request turned away for coming too often is
+        logged with the set&rsquo;s random id, the course and the lesson, without the account. An e-mail
+        the server sends is logged as sent, failed or held back, without the address or the code;
+        an error from the mail server is logged with its addresses masked. A request turned away for coming too often is
         logged with the limit it hit, not with who sent it. An error is logged with the kind of
         request that failed, the path it asked for and where the server broke, not with what the
         request carried. Fly.io keeps the log for 7 days.
@@ -437,9 +462,12 @@
         <li><b>A reset code</b> — works for 15 minutes, or 60 minutes when support gives it to
           you. Its record (the hash, times and tries) stays until you ask for a new code, change
           the password in the app or delete the account.</li>
-        <li><b>Reset messages the server writes instead of sending them</b> — in the server log,
-          for the 7 days Fly.io keeps it; their text, with the code, in the database for one
-          hour.</li>
+        <li><b>A confirmation e-mail</b> — the code works for 15 minutes and the link for 7 days;
+          their record (the hashes, times and tries) goes 7 days after the last confirmation
+          e-mail, or with the account.</li>
+        <li><b>E-mail counts per address</b> — under a one-way hash of the address, 48 hours after
+          the last e-mail; the mark that an address cannot receive mail — until we remove it or the
+          account is deleted.</li>
         <li><b>Practice sets</b> — until you delete the account.</li>
         <li><b>Problem reports</b> — until 12 months after we dealt with them; one that names
           your account is deleted with the account.</li>

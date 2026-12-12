@@ -87,9 +87,10 @@
         <b>Profile → Backup</b> → paste it → <b>Restore from the backup</b> → <b>Restore</b>.
       </p>
       <p class="note">
-        Forgot the password? For now the server does not e-mail reset codes: write to us from
-        the account&rsquo;s address, and support gives you a code to enter after <b>Sign in</b> →
-        <b>Forgot your password?</b> → <b>I already have a code</b>. Or ask for the deletion by
+        Forgot the password? <b>Sign in</b> → <b>Forgot your password?</b> e-mails a reset code
+        to the account&rsquo;s address. If none arrives, write to us from that address, and
+        support gives you a code to enter after <b>Forgot your password?</b> →
+        <b>I already have a code</b>. Or ask for the deletion by
         e-mail, as below. Deleting the app or signing out does not delete the
         account: it stays on the server until you delete it.
       </p>
@@ -123,7 +124,8 @@
         Everything our server keeps for the account, from its database, at once:
       </p>
       <ul class="prose">
-        <li>the e-mail address, the password hash and any password-reset code;</li>
+        <li>the e-mail address, the password hash, any password-reset code and the confirmation
+          of the address, with the mark that mail does not reach it, if there is one;</li>
         <li>the records of your devices (id, model, platform, dates) and every sign-in;</li>
         <li>all your progress, with its whole history: your name, goal and GitHub username, skill
           levels, lessons and tests, enrolled courses, the files and code of your course projects
@@ -131,7 +133,7 @@
           results, XP, streak and the app&rsquo;s language;</li>
         <li>the practice sets you asked for;</li>
         <li>the problem reports that name the account, and the records of the e-mails the server
-          sent, or wrote to its log, for it.</li>
+          sent for it.</li>
       </ul>
       <p class="prose">
         Every device is signed out of the account. The device you delete it from in the app
@@ -147,13 +149,15 @@
           week.</li>
         <li><b>The server log</b> — lines saying that the account was created, signed in,
           changed or reset its password or was deleted, with the time and the random ids of the
-          account and its devices; no password and no progress. If you asked the app for a reset
-          code, the message the server wrote to the log instead of e-mailing it holds your address
-          and the code, which stopped working after 15 minutes. Fly.io keeps the log for 7
-          days.</li>
+          account and its devices; no password and no progress. An e-mail the server sent is logged
+          without the address or the code. Fly.io keeps the log for 7 days.</li>
         <li><b>Our mailbox</b> — if you wrote to us, the messages we exchanged stay in our Gmail
           mailbox, as the record of what you asked and that it was done; a reset code support sent
-          you there stopped working after 60 minutes.</li>
+          you there stopped working after 60 minutes. The server&rsquo;s e-mails to you (the
+          confirmation and reset codes) are sent through the same Gmail account.</li>
+        <li><b>E-mail counts</b> — the number of e-mails the server sent to your address, kept
+          under a one-way hash of the address, never the address itself, is deleted 48 hours after
+          the last one.</li>
         <li><b>Records of actions in the administration area</b> — if support looked at or
           deleted the account, the record of it names the account by its random id, never by its
           e-mail address, and is kept for 13 months.</li>
