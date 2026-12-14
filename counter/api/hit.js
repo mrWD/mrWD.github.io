@@ -22,6 +22,7 @@ const ALLOWED_ORIGIN = 'https://mrwd.github.io'
 
 /** The folders under products/ — keep in step with SLUGS in collect_stats.py. */
 export const SLUGS = [
+  'agent-editor',
   'ai-job-search',
   'ai-prompt-suggester',
   'ai-screen-translator',

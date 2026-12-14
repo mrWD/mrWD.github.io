@@ -58,6 +58,7 @@ SLUGS = [
     "spesaplan",
     "travel-planner",
     "daylight",
+    "agent-editor",
     "ai-job-search",
     "ai-screen-translator",
     "disk-cleaner",

@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Editor — a code editor where coding agents work on your tasks</title>
+  <meta name="description" content="A code editor in which coding agents from different vendors, Claude Code, Codex and Gemini, work on your tasks, each in its own copy of the code. Read what they wrote, see the changes, run the app and the tests, and merge, in one window. Runs on your computer with your own agent accounts. Work in progress, built from source." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Agent Editor" />
+  <meta property="og:description" content="A code editor where Claude Code, Codex and Gemini work on your tasks, each in its own copy of the code, and you check their work in one window. Runs on your computer. Work in progress." />
+  <meta property="og:image" content="assets/code-light.png" />
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>" />
+  <link rel="stylesheet" href="../../styles.css" />
+  <link rel="stylesheet" href="../../product.css" />
+  <script src="../../from-app.js"></script>
+  <style>
+    :root { --accent: #f0a83c; --accent-2: #7c9cff; }
+    html[data-theme='light'] { --accent: #9a5200; --accent-2: #3b5ce0; }
+    /* The editor's window is wide: it reads better full width under the text than
+       squeezed into the hero's second column, same as on Disk Cleaner. */
+    @media (min-width: 900px) { .hero { grid-template-columns: 1fr; } }
+    .hero-text { max-width: 68ch; }
+    .hero-shot { margin-top: 2rem; }
+    .hero-shot img, .shots img { border-radius: 14px; box-shadow: var(--shadow); }
+    /* Twelve cards: three across reads as a block of four rows. */
+    .feature-grid { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+    .feature-grid + .note { margin-top: 1.5rem; }
+    /* The commands that run it, as on Disk Cleaner. They scroll sideways inside
+       themselves on a phone instead of widening the page. */
+    .commands {
+      max-width: 68ch;
+      margin: 1rem 0 1.4rem;
+      padding: 1rem 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+      font-size: 0.9rem;
+      line-height: 1.75;
+    }
+    .commands code { padding: 0; background: none; font-size: inherit; }
+    .note code { white-space: nowrap; }
+    .subsection-title { margin: 1.6rem 0 0.4rem; font-size: 1rem; font-weight: 650; }
+    .platforms { margin-top: 1.4rem; }
+    .support { margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="header-top">
+        <a class="brand" href="../../">
+          <span class="brand-mark">VL</span>
+          <span class="brand-text">Viktor Lavrov</span>
+        </a>
+        <nav class="header-links">
+          <a href="../../">All products</a>
+          <a href="https://github.com/mrWD/agent-editor" target="_blank" rel="noopener">GitHub</a>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle colour theme">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="icon-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/><g class="icon-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></g></svg>
+          </button>
+        </nav>
+      </div>
+
+      <div class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">Desktop app · work in progress</p>
+          <h1 class="title">Agent Editor</h1>
+          <p class="subtitle lead">
+            A code editor in which coding agents from different vendors work on your
+            tasks: Claude Code, Codex, Gemini. Each task gets its own copy of the code,
+            so several can run at once. You read what the agent wrote, see the changes,
+            run the app and the tests, and merge, all in one window.
+          </p>
+
+          <ul class="badges">
+            <li>Runs on your computer</li>
+            <li>Your own agent accounts</li>
+            <li>No account of its own</li>
+            <li>Source on GitHub</li>
+          </ul>
+
+          <div class="cta">
+            <a class="btn primary" href="https://github.com/mrWD/agent-editor" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="solid" d="M12 1.7a10.3 10.3 0 0 0-3.26 20.07c.52.1.7-.22.7-.5v-1.9c-2.86.62-3.47-1.2-3.47-1.2-.47-1.2-1.15-1.52-1.15-1.52-.94-.64.07-.63.07-.63 1.04.07 1.58 1.07 1.58 1.07.92 1.58 2.42 1.13 3.01.86.1-.67.36-1.13.65-1.39-2.28-.26-4.68-1.14-4.68-5.08 0-1.12.4-2.04 1.06-2.76-.11-.26-.46-1.3.1-2.72 0 0 .86-.28 2.83 1.05a9.8 9.8 0 0 1 5.16 0c1.97-1.33 2.83-1.05 2.83-1.05.56 1.42.21 2.46.1 2.72.66.72 1.06 1.64 1.06 2.76 0 3.95-2.4 4.82-4.7 5.07.37.32.7.94.7 1.9v2.82c0 .28.18.6.71.5A10.3 10.3 0 0 0 12 1.7Z"/></svg>
+              <span>Source on GitHub</span>
+            </a>
+            <a class="btn" href="#run">
+              <span>How to run it</span>
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+            </a>
+          </div>
+          <p class="note">
+            There is no installer yet: it is built from source, which takes Rust and
+            Node. I use it every day on a Mac. See <a href="#stands">where it stands</a>
+            for what has been tried and what has not.
+          </p>
+        </div>
+
+        <figure class="hero-shot">
+          <a class="shot" href="assets/code-light.png" target="_blank" rel="noopener" title="Open full size">
+            <img class="shot-light" src="assets/code-light.png" width="1280" height="800"
+                 alt="A task in Agent Editor. At the top, the task's title, its branch and the views Plan, Code, Changes, Preview, Map and Checks. On the left, the project's files with the changed file in colour. In the middle, the code, with a bar that says the agent wrote the highlighted line and offers Keep and Undo. On the right, the conversation with the agent and the box for the next message. At the bottom, tabs for Terminal, Run, Tests and Problems, and a rail with the project's four tasks." />
+            <img class="shot-dark" src="assets/code-dark.png" width="1280" height="800"
+                 alt="The same task with its files, the code with the agent's line highlighted, and the conversation, in the editor's dark appearance." />
+          </a>
+          <figcaption>
+            A task: its files, the code with the line the agent wrote, and the conversation.
+            The screenshots show the practice agent that comes with the editor and calls no model.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section class="section" aria-labelledby="what">
+      <h2 id="what" class="section-title">What is in it</h2>
+      <ul class="feature-grid">
+        <li>
+          <span class="feature-icon" aria-hidden="true">🤝</span>
+          <h3>Agents from different vendors</h3>
+          <p>
+            Claude Code, Codex and Gemini CLI are started on your own accounts and talk to
+            the editor over the Agent Client Protocol. The editor calls no model itself.
+            A task can be handed from one agent to another, and a practice agent that
+            spends nothing lets you try everything first.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">🌿</span>
+          <h3>A copy of the code for every task</h3>
+          <p>
+            In a git project each task works on its own branch in its own working copy,
+            so tasks don't step on each other and your own folder stays as you left it.
+            A task needs no agent either: <b>No agent: I work by hand</b> opens one for you alone.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">📥</span>
+          <h3>A first screen that says what needs you</h3>
+          <p>
+            Tasks are sorted by what they wait for: <b>Needs you</b>, <b>Your turn</b>,
+            <b>Running</b>, checks that failed, ready to merge. An agent's question can be
+            answered right there. A rail at the bottom of every screen shows every project
+            and the state of each task.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">💬</span>
+          <h3>A conversation you can read</h3>
+          <p>
+            A finished turn folds to one line that says how long it took and how many
+            steps. The head shows how full the context is and what the task has cost.
+            Before every message a checkpoint is taken, and <b>Look back</b> rewinds to it.
+            A task can have several chats, each with its own agent.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">✍️</span>
+          <h3>An editor, not a viewer</h3>
+          <p>
+            Language servers for TypeScript and Python: completions that bring their
+            imports, go to definition, quick fixes, format on save. Panes split to the
+            right and down, search and replace across the project, indent guides, a ruler.
+            Text you did not save survives a crash, with its undo history.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">🔍</span>
+          <h3>Review before it lands</h3>
+          <p>
+            Every line is marked by who wrote it, the agent or you, with <b>Keep</b> and
+            <b>Undo</b>. Changes has what is not committed, committed and pushed; from
+            there you commit, push, open a pull request, read its review comments and
+            watch its pipeline.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">🖥️</span>
+          <h3>Preview, for more than pages</h3>
+          <p>
+            A web app at several widths, in light and dark. An API from its OpenAPI,
+            GraphQL or gRPC description: send a request, and see what the task changed in
+            the contract against the base branch. Database migrations tried before they
+            run, emails at several widths, an infrastructure plan, build size.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">🧪</span>
+          <h3>Tests from the code</h3>
+          <p>
+            A button at each test runs it: pytest, vitest, jest, cargo and go. Failing
+            tests are listed in Problems and marked on their files in the tree. Checks
+            runs the project's lint, tests and build, and a failing one blocks the merge.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">👥</span>
+          <h3>A team, or a race</h3>
+          <p>
+            A team takes a task in turn: one agent plans, one builds, one reviews, then
+            the checks run. A race gives the same task to two or more agents, each in its
+            own copy, and you keep the result you like.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">🌡️</span>
+          <h3>A limit on the processor</h3>
+          <p>
+            Several agents running builds and tests can take the whole machine. Set a
+            limit and the editor measures what each task takes, then acts one step at a
+            time: it starts nothing new, asks the heaviest agent to lighten the load,
+            slows its commands down, holds its next turn. Never the task you are looking at.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">🧰</span>
+          <h3>Terminal, services, problems</h3>
+          <p>
+            A real terminal in the task's folder, under every view. Run starts the
+            project's scripts and its compose services for one task, with the ports moved
+            so two tasks don't collide. Problems collects what the checks and the
+            language servers report.
+          </p>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">🎫</span>
+          <h3>Issues and errors become tasks</h3>
+          <p>
+            Issues from GitHub, GitLab and Linear, errors from Sentry and findings from
+            SonarQube are listed in the editor, and <b>Start</b> turns one into a task
+            with what the agent needs to know. Nothing is written back to the tracker.
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="section-title">How a task goes</h2>
+      <div class="steps">
+        <ol>
+          <li>
+            <h3>Say what should be done</h3>
+            <p>
+              Pick the project and the agent on the first screen and describe the task.
+              In a git project the editor makes a branch and a working copy for it, and
+              the agent starts there.
+            </p>
+          </li>
+          <li>
+            <h3>Answer when it asks</h3>
+            <p>
+              In the mode that asks first, the agent asks before it changes a file. The
+              question waits under <b>Needs you</b> and in the conversation: allow this
+              edit, always allow edits, or don't.
+            </p>
+          </li>
+          <li>
+            <h3>Read what it wrote</h3>
+            <p>
+              The lines it wrote are highlighted in the code until you keep them or undo
+              them. Changes shows the whole difference, Preview shows the app running,
+              Checks runs the tests.
+            </p>
+          </li>
+          <li>
+            <h3>Commit and merge</h3>
+            <p>
+              Tick what goes into the commit, push, open the pull request and merge it
+              when its checks are green. Cleaning up removes the task's working copy and
+              leaves yours alone.
+            </p>
+          </li>
+        </ol>
+        <div class="shots">
+          <figure>
+            <a class="shot" href="assets/home-light.png" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/home-light.png" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="The first screen. Its heading says one thing needs you and three things wait for your next word. Under the row for a new task, a card Needs you holds an agent's question, Edit src/middleware/rateLimit.ts, with the buttons Allow this edit, Always allow edits, Do not edit and Open. Under it, the list Your turn with three tasks and what each agent said last." />
+              <img class="shot-dark" src="assets/home-dark.png" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="The first screen with an agent's question under Needs you and three tasks under Your turn, in the editor's dark appearance." />
+            </a>
+            <figcaption>The first screen: one agent asks before it edits, three have finished their turn.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/changes-light.png" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/changes-light.png" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="The Changes view of a task. On the left, the tabs Not committed, Committed and Pushed, the changed file with a tick, the commit message and what happens after the commit. In the middle, the difference: the line limit: 5 in red and limit: limits.login in green, marked as line 7, written by the agent, with Revert this change. On the right, the conversation." />
+              <img class="shot-dark" src="assets/changes-dark.png" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="The Changes view with the changed file, the commit message and the one changed line in red and green, in the editor's dark appearance." />
+            </a>
+            <figcaption>Changes: what goes into the commit, and each change with who wrote it.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="yours">
+      <h2 id="yours" class="section-title">What stays on your computer</h2>
+      <ul class="prose">
+        <li>
+          The editor is one program on your computer. Unless you tell it otherwise it
+          listens on <code>127.0.0.1</code> only, and it keeps projects, tasks and
+          conversations in a SQLite file in its own data folder.
+        </li>
+        <li>
+          It has no account and no analytics, and it calls no model. The agents do: each
+          runs under your own account with its vendor and sends what that agent sends.
+        </li>
+        <li>
+          GitHub and GitLab are reached through their own tools, <code>gh</code> and
+          <code>glab</code>, as you have them signed in; the editor never sees a token.
+          Linear and Sentry take a key you give it.
+        </li>
+        <li>
+          An agent works in the task's copy of the code, and in the mode that asks first
+          it asks before it edits. The editor does not sandbox an agent: what an agent
+          may do on your computer is what that agent's own settings allow.
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="stands" aria-labelledby="stands-title">
+      <h2 id="stands-title" class="section-title">Where it stands</h2>
+      <p class="prose">
+        This is a work in progress that I use for my own work every day, not a finished
+        product. What that means in practice:
+      </p>
+      <ul class="prose">
+        <li>
+          <b>macOS is where it is used.</b> The Windows and Linux apps are built, and the
+          core is tested, on every push, but nobody has worked in them yet. Measuring
+          the load does not work on Windows.
+        </li>
+        <li>
+          <b>Claude Code and Codex have worked in it for real.</b> Gemini is wired the
+          same way and has not been tried.
+        </li>
+        <li>
+          <b>Much of Preview was tried on stand-ins only.</b> The iOS simulator and the
+          Android emulator, Sentry, SonarQube, GitLab and Linear, real Terraform and Helm
+          have tests against practice versions of those tools, not the real ones.
+        </li>
+        <li>
+          <b>Nothing is signed and nothing updates itself.</b> You build it, and you pull
+          and build again for a new version.
+        </li>
+        <li>
+          <b>It is tested.</b> More than 900 tests of the core, 780 of the interface, and
+          about 470 browser tests that run in Chromium, WebKit and Firefox on every push.
+        </li>
+      </ul>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-title">
+      <h2 id="run-title" class="section-title">Run it</h2>
+      <p class="prose">
+        You need <a href="https://rustup.rs" target="_blank" rel="noopener">Rust</a> 1.90 or
+        newer and <a href="https://nodejs.org" target="_blank" rel="noopener">Node</a> 22 or
+        newer. Open a terminal and run:
+      </p>
+      <pre class="commands"><code>git clone https://github.com/mrWD/agent-editor.git
+cd agent-editor
+cd ui &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; cd ..
+cargo run -p ae-core -- --ui-dir ui/dist</code></pre>
+      <p class="prose">
+        Then open <code>http://127.0.0.1:4477</code> in a browser. Pick <b>Practice agent</b>
+        to try it without any account: it answers from a script and spends nothing. Claude,
+        Codex and Gemini are started through <code>npx</code> the first time you pick them,
+        and spend tokens on your own accounts.
+      </p>
+      <h3 class="subsection-title">Or as a desktop app</h3>
+      <p class="prose">The same editor in a window of its own, with the core running inside it:</p>
+      <pre class="commands"><code>cd ui &amp;&amp; npm ci &amp;&amp; cd ../crates/shell &amp;&amp; npm ci
+npm run build</code></pre>
+      <p class="prose">
+        The app is then in <code>crates/shell/target/release/bundle</code>: a
+        <code>.app</code> and a <code>.dmg</code> on macOS, an installer on Windows, a
+        <code>.deb</code> and an <code>.AppImage</code> on Linux.
+      </p>
+
+      <div class="platforms">
+        <div class="platform">
+          <h3>The core</h3>
+          <p>One process in Rust that starts the agents, keeps the tasks and does everything heavy.</p>
+        </div>
+        <div class="platform">
+          <h3>The interface</h3>
+          <p>TypeScript and Solid, with CodeMirror for the code. It talks to the core over one WebSocket.</p>
+        </div>
+        <div class="platform">
+          <h3>The desktop app</h3>
+          <p>A Tauri window around the same core and the same interface.</p>
+          <p class="platform-note">On a Mac, closing the window does not quit: the agents go on working.</p>
+        </div>
+      </div>
+
+      <p class="note">
+        The first build takes a few minutes. On Linux the desktop app also needs the
+        libraries Tauri lists, WebKitGTK among them.
+      </p>
+
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/mrWD/agent-editor" target="_blank" rel="noopener">
+          <span>Source on GitHub</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- Same three destinations as the index page. -->
+    <section class="support" id="support" aria-labelledby="support-title" data-donation>
+      <div class="support-text">
+        <h2 id="support-title">Support Agent Editor</h2>
+        <p>
+          It's free to build and use. If it is useful to you, or you want it to get
+          somewhere sooner, you can put something in the jar.
+        </p>
+      </div>
+      <div class="support-links">
+        <a class="btn" href="https://buymeacoffee.com/ipupok" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 9h13v6.5a4.5 4.5 0 0 1-4.5 4.5h-4A4.5 4.5 0 0 1 4 15.5z" stroke-linejoin="round"/><path d="M17 10.5h1.8a2.7 2.7 0 0 1 0 5.4H17" stroke-linejoin="round"/><path d="M7.5 3v2.5M11 3v2.5M14.5 3v2.5" stroke-linecap="round"/></svg>
+          <span>Buy Me a Coffee</span>
+        </a>
+        <a class="btn" href="https://ko-fi.com/ipupok" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M3.5 7h13v7a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z" stroke-linejoin="round"/><path d="M16.5 8.5h2a2.6 2.6 0 0 1 0 5.2h-2" stroke-linejoin="round"/><path class="solid" d="M8 12.2c0-1 .8-1.7 1.6-1.3.3.2.4.5.4.5s.1-.3.4-.5c.8-.4 1.6.3 1.6 1.3 0 1.2-2 2.3-2 2.3s-2-1.1-2-2.3z"/></svg>
+          <span>Ko-fi</span>
+        </a>
+        <a class="btn" href="https://www.paypal.com/donate/?hosted_button_id=VBNDB5AHYLGCY" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6.8 19.5 8.9 5.2h5.2c2.5 0 4 1.4 3.6 3.7-.4 2.5-2.3 3.9-5 3.9h-2l-.9 6.7z" stroke-linejoin="round"/><path d="M10 12.8h2.3c2.4 0 4 1.2 3.6 3.4-.3 2.2-2 3.3-4.4 3.3H9.4" stroke-linejoin="round"/></svg>
+          <span>PayPal</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><a href="../../">← All products</a> · Found a bug, or something it should do? <a href="https://github.com/mrWD/agent-editor/issues" target="_blank" rel="noopener">Open an issue</a> · <a href="../../legal/">Legal &amp; privacy</a>.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Same theme switch as the index page, kept inline so this page doesn't
+    // pull in app.js and its project list.
+    (function () {
+      const saved = localStorage.getItem('products-page:theme');
+      const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+      document.documentElement.dataset.theme = saved || (prefersLight ? 'light' : 'dark');
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('products-page:theme', next);
+      });
+    })();
+  </script>
+  <script src="../../track.js"></script>
+</body>
+</html>

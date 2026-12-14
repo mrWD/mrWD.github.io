@@ -19,7 +19,7 @@ products/<slug>/         one page per product, with its own assets/
 
 Product pages live under `products/` — `science-timeline`, `lingary`, `langs-db`,
 `film-table`, `games-table`, `books-table`, `invest-table`, `goals-table`,
-`it-skills`, `spesaplan`, `travel-planner`, `daylight`, `ai-job-search`, `ai-screen-translator`,
+`it-skills`, `spesaplan`, `travel-planner`, `daylight`, `agent-editor`, `ai-job-search`, `ai-screen-translator`,
 `disk-cleaner`, `ai-prompt-suggester`, `double-subtitles` — and **not** at the site root. A repo
 with its own GitHub Pages site claims that path first: `mrWD/film-table`
 publishes to `mrwd.github.io/film-table/`, which silently shadowed a root-level
@@ -159,6 +159,13 @@ Disk Cleaner's screenshots come from the screenshot test in the app repo
 this Mac. The app's Settings link to `products/disk-cleaner/`, so that URL has to stay.
 Its page is the only one with a code block (the three install commands), styled on the
 page itself.
+
+Agent Editor's screenshots are renders of its interface in Chromium at 1280×800, twice
+the pixels, one per appearance (`ae.theme` in the browser's storage picks it). A separate
+core with a data folder of its own serves it, with the practice agent on a small demo
+project made for the shots, so nothing of a real project or a real conversation is in them.
+There is no release to download yet, so the page's first button goes to the source and
+the second to its own "Run it" section.
 
 ## Running locally
 
