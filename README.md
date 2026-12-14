@@ -160,12 +160,17 @@ this Mac. The app's Settings link to `products/disk-cleaner/`, so that URL has t
 Its page is the only one with a code block (the three install commands), styled on the
 page itself.
 
-Agent Editor's screenshots are renders of its interface in Chromium at 1280×800, twice
-the pixels, one per appearance (`ae.theme` in the browser's storage picks it). A separate
-core with a data folder of its own serves it, with the practice agent on a small demo
-project made for the shots, so nothing of a real project or a real conversation is in them.
-There is no release to download yet, so the page's first button goes to the source and
-the second to its own "Run it" section.
+Agent Editor's page is the only one written from data: nine parts of one way, from the task
+to the deploy, each with a few sentences, its pictures and the list of everything the editor
+does there. Its three large screenshots (`code`, `home`, `changes`, PNG) are renders of the
+interface in Chromium at 1280×800, twice the pixels, served by a separate core with the
+practice agent on a small demo project made for the shots. The other twenty-one (JPEG,
+1440×900, twice the pixels) are how the editor's own browser tests leave the page: each test
+drives a core that reaches only stand-ins for GitHub, Docker and the rest, so every issue,
+request, pipeline and service in them is practice data, and nothing of a real project or a
+real conversation. One per appearance (`ae.theme` in the browser's storage picks it). There
+is no release to download yet, so the page's first button goes to the source and the second
+to its own "Run it" section.
 
 ## Running locally
 

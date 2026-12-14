@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Agent Editor — a code editor where coding agents work on your tasks</title>
-  <meta name="description" content="A code editor in which coding agents from different vendors, Claude Code, Codex and Gemini, work on your tasks, each in its own copy of the code. Read what they wrote, see the changes, run the app and the tests, and merge, in one window. Runs on your computer with your own agent accounts. Work in progress, built from source." />
+  <title>Agent Editor — the whole way from a task to a deploy, in one window</title>
+  <meta name="description" content="A code editor where coding agents, Claude Code, Codex and Gemini, work on your tasks, and the whole way of a task is in one window: the issue, the plan, the agent's work, the code, the review, the tests, previews for web, mobile, API, database, emails and infrastructure, the pull request, its pipeline and the deploy. Runs on your computer. Work in progress, built from source." />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Agent Editor" />
-  <meta property="og:description" content="A code editor where Claude Code, Codex and Gemini work on your tasks, each in its own copy of the code, and you check their work in one window. Runs on your computer. Work in progress." />
+  <meta property="og:description" content="The whole way from a task to a deploy in one window: issue, plan, agent, code, review, tests, previews for every kind of work, pull request, pipeline. Claude Code, Codex and Gemini. Runs on your computer." />
   <meta property="og:image" content="assets/code-light.png" />
 
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>" />
@@ -21,12 +21,88 @@
     /* The editor's window is wide: it reads better full width under the text than
        squeezed into the hero's second column, same as on Disk Cleaner. */
     @media (min-width: 900px) { .hero { grid-template-columns: 1fr; } }
-    .hero-text { max-width: 68ch; }
+    .hero-text { max-width: 70ch; }
     .hero-shot { margin-top: 2rem; }
-    .hero-shot img, .shots img { border-radius: 14px; box-shadow: var(--shadow); }
-    /* Twelve cards: three across reads as a block of four rows. */
-    .feature-grid { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
-    .feature-grid + .note { margin-top: 1.5rem; }
+    figure { margin: 0; }
+    .hero-shot img, .stage-shots img { border-radius: 14px; box-shadow: var(--shadow); }
+
+    /* The way of a task, as a row of steps that are links to their parts of the page.
+       It is this page's own: no other product is a process. */
+    .path {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.35rem;
+      margin: 1.8rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .path li { display: flex; align-items: center; gap: 0.35rem; }
+    .path li:not(:last-child)::after { content: '→'; color: var(--text-muted); }
+    .path a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.8rem 0.4rem 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 550;
+      text-decoration: none;
+    }
+    .path a:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--border)); background: var(--surface-hover); }
+    .path-n {
+      display: grid;
+      place-items: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      color: color-mix(in srgb, var(--accent) 80%, var(--text));
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .path-note { margin: 0.9rem 0 0; max-width: 70ch; font-size: 0.92rem; color: var(--text-muted); }
+
+    /* One part of the way: a few sentences, its pictures, and everything the editor does there. */
+    .stage { scroll-margin-top: 1rem; }
+    .stage .eyebrow { margin-bottom: 0.35rem; }
+    .stage .section-title { margin-bottom: 0.8rem; }
+    .stage-lead { max-width: 74ch; }
+    .stage-shots { display: grid; gap: 1.25rem; margin-top: 1.6rem; }
+    @media (min-width: 900px) {
+      .stage-shots.pair { grid-template-columns: repeat(2, 1fr); }
+      .stage-shots.gallery { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1100px) {
+      .stage-shots.pair:has(figure:nth-child(3)) { grid-template-columns: repeat(3, 1fr); }
+    }
+    /* Everything of one part, as a list in columns: short lines, read down. */
+    .all {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+      gap: 0.5rem 2rem;
+      margin: 1.8rem 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+    .all li { position: relative; padding-left: 1.05rem; color: var(--text-muted); }
+    .all li b, .all li code, .all li kbd { color: var(--text); }
+    .all li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.62em;
+      width: 0.36rem;
+      height: 0.36rem;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--accent) 70%, transparent);
+    }
+
     /* The commands that run it, as on Disk Cleaner. They scroll sideways inside
        themselves on a phone instead of widening the page. */
     .commands {
@@ -72,16 +148,17 @@
           <p class="eyebrow">Desktop app · work in progress</p>
           <h1 class="title">Agent Editor</h1>
           <p class="subtitle lead">
-            A code editor in which coding agents from different vendors work on your
-            tasks: Claude Code, Codex, Gemini. Each task gets its own copy of the code,
-            so several can run at once. You read what the agent wrote, see the changes,
-            run the app and the tests, and merge, all in one window.
+            The whole way from a task to a deploy, in one window. An issue becomes a
+            task, an agent of your choice works on it in its own copy of the code, and
+            everything you need to judge the result is next to it: the plan, the code,
+            the changes, the tests, a preview for whatever kind of work it is, the pull
+            request and its pipeline.
           </p>
 
           <ul class="badges">
+            <li>Claude Code, Codex, Gemini</li>
             <li>Runs on your computer</li>
             <li>Your own agent accounts</li>
-            <li>No account of its own</li>
             <li>Source on GitHub</li>
           </ul>
 
@@ -100,206 +177,497 @@
             Node. I use it every day on a Mac. See <a href="#stands">where it stands</a>
             for what has been tried and what has not.
           </p>
+
+        <ol class="path" aria-label="The way of a task through the editor">
+          <li><a href="#task"><span class="path-n">1</span>Task</a></li>
+          <li><a href="#start"><span class="path-n">2</span>Start</a></li>
+          <li><a href="#plan"><span class="path-n">3</span>Plan</a></li>
+          <li><a href="#agent"><span class="path-n">4</span>Agent</a></li>
+          <li><a href="#code"><span class="path-n">5</span>Code</a></li>
+          <li><a href="#review"><span class="path-n">6</span>Review</a></li>
+          <li><a href="#preview"><span class="path-n">7</span>Preview</a></li>
+          <li><a href="#merge"><span class="path-n">8</span>Request</a></li>
+          <li><a href="#after"><span class="path-n">9</span>Deploy</a></li>
+        </ol>
+          <p class="path-note">
+            Nine parts of one way. Each is a place in the same window, so nothing is
+            copied from a tracker to a chat to an editor to a terminal to a browser and
+            back. Below, each part with everything the editor does there.
+          </p>
         </div>
 
         <figure class="hero-shot">
-          <a class="shot" href="assets/code-light.png" target="_blank" rel="noopener" title="Open full size">
-            <img class="shot-light" src="assets/code-light.png" width="1280" height="800"
-                 alt="A task in Agent Editor. At the top, the task's title, its branch and the views Plan, Code, Changes, Preview, Map and Checks. On the left, the project's files with the changed file in colour. In the middle, the code, with a bar that says the agent wrote the highlighted line and offers Keep and Undo. On the right, the conversation with the agent and the box for the next message. At the bottom, tabs for Terminal, Run, Tests and Problems, and a rail with the project's four tasks." />
-            <img class="shot-dark" src="assets/code-dark.png" width="1280" height="800"
-                 alt="The same task with its files, the code with the agent's line highlighted, and the conversation, in the editor's dark appearance." />
-          </a>
-          <figcaption>
-            A task: its files, the code with the line the agent wrote, and the conversation.
-            The screenshots show the practice agent that comes with the editor and calls no model.
-          </figcaption>
-        </figure>
+            <a class="shot" href="assets/code-light.png" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/code-light.png" width="1280" height="800"
+                   alt="A task. At the top, the task&#x27;s title, its branch and the views Plan, Code, Changes, Preview, Map and Checks. On the left, the project&#x27;s files. In the middle, the code, with a bar that says the agent wrote the highlighted line and offers Keep and Undo. On the right, the conversation." />
+              <img class="shot-dark" src="assets/code-dark.png" width="1280" height="800"
+                   alt="A task. At the top, the task&#x27;s title, its branch and the views Plan, Code, Changes, Preview, Map and Checks. On the left, the project&#x27;s files. In the middle, the code, with a bar that says the agent wrote the highlighted line and offers Keep and Undo. On the right, the conversation. In the dark appearance." />
+            </a>
+            <figcaption>A task: its files, the code with the line the agent wrote, and the conversation. The screenshots show the practice agent that comes with the editor and calls no model, on demo projects.</figcaption>
+          </figure>
       </div>
     </div>
   </header>
 
   <main class="wrap">
 
-    <section class="section" aria-labelledby="what">
-      <h2 id="what" class="section-title">What is in it</h2>
-      <ul class="feature-grid">
-        <li>
-          <span class="feature-icon" aria-hidden="true">🤝</span>
-          <h3>Agents from different vendors</h3>
-          <p>
-            Claude Code, Codex and Gemini CLI are started on your own accounts and talk to
-            the editor over the Agent Client Protocol. The editor calls no model itself.
-            A task can be handed from one agent to another, and a practice agent that
-            spends nothing lets you try everything first.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">🌿</span>
-          <h3>A copy of the code for every task</h3>
-          <p>
-            In a git project each task works on its own branch in its own working copy,
-            so tasks don't step on each other and your own folder stays as you left it.
-            A task needs no agent either: <b>No agent: I work by hand</b> opens one for you alone.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">📥</span>
-          <h3>A first screen that says what needs you</h3>
-          <p>
-            Tasks are sorted by what they wait for: <b>Needs you</b>, <b>Your turn</b>,
-            <b>Running</b>, checks that failed, ready to merge. An agent's question can be
-            answered right there. A rail at the bottom of every screen shows every project
-            and the state of each task.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">💬</span>
-          <h3>A conversation you can read</h3>
-          <p>
-            A finished turn folds to one line that says how long it took and how many
-            steps. The head shows how full the context is and what the task has cost.
-            Before every message a checkpoint is taken, and <b>Look back</b> rewinds to it.
-            A task can have several chats, each with its own agent.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">✍️</span>
-          <h3>An editor, not a viewer</h3>
-          <p>
-            Language servers for TypeScript and Python: completions that bring their
-            imports, go to definition, quick fixes, format on save. Panes split to the
-            right and down, search and replace across the project, indent guides, a ruler.
-            Text you did not save survives a crash, with its undo history.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">🔍</span>
-          <h3>Review before it lands</h3>
-          <p>
-            Every line is marked by who wrote it, the agent or you, with <b>Keep</b> and
-            <b>Undo</b>. Changes has what is not committed, committed and pushed; from
-            there you commit, push, open a pull request, read its review comments and
-            watch its pipeline.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">🖥️</span>
-          <h3>Preview, for more than pages</h3>
-          <p>
-            A web app at several widths, in light and dark. An API from its OpenAPI,
-            GraphQL or gRPC description: send a request, and see what the task changed in
-            the contract against the base branch. Database migrations tried before they
-            run, emails at several widths, an infrastructure plan, build size.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">🧪</span>
-          <h3>Tests from the code</h3>
-          <p>
-            A button at each test runs it: pytest, vitest, jest, cargo and go. Failing
-            tests are listed in Problems and marked on their files in the tree. Checks
-            runs the project's lint, tests and build, and a failing one blocks the merge.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">👥</span>
-          <h3>A team, or a race</h3>
-          <p>
-            A team takes a task in turn: one agent plans, one builds, one reviews, then
-            the checks run. A race gives the same task to two or more agents, each in its
-            own copy, and you keep the result you like.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">🌡️</span>
-          <h3>A limit on the processor</h3>
-          <p>
-            Several agents running builds and tests can take the whole machine. Set a
-            limit and the editor measures what each task takes, then acts one step at a
-            time: it starts nothing new, asks the heaviest agent to lighten the load,
-            slows its commands down, holds its next turn. Never the task you are looking at.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">🧰</span>
-          <h3>Terminal, services, problems</h3>
-          <p>
-            A real terminal in the task's folder, under every view. Run starts the
-            project's scripts and its compose services for one task, with the ports moved
-            so two tasks don't collide. Problems collects what the checks and the
-            language servers report.
-          </p>
-        </li>
-        <li>
-          <span class="feature-icon" aria-hidden="true">🎫</span>
-          <h3>Issues and errors become tasks</h3>
-          <p>
-            Issues from GitHub, GitLab and Linear, errors from Sentry and findings from
-            SonarQube are listed in the editor, and <b>Start</b> turns one into a task
-            with what the agent needs to know. Nothing is written back to the tracker.
-          </p>
-        </li>
+    <section class="section stage" id="task" aria-labelledby="task-title">
+      <p class="eyebrow">Part 1 of 9</p>
+      <h2 id="task-title" class="section-title">Where the work comes from</h2>
+      <p class="prose stage-lead">A task starts from a sentence you type, or from where work already waits: an issue in the tracker, an error in production, a finding of the code scanner, a gap the editor found in the project itself, or a schedule.</p>
+      <div class="stage-shots one">
+          <figure>
+            <a class="shot" href="assets/issues-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/issues-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Issues screen. GitHub is connected; two cards offer to connect Linear and Sentry. Under them the open issues of the project: number 12, Login allows unlimited attempts, which has a task and says your turn, and number 13, Orders need pagination, with the button Start in editor." />
+              <img class="shot-dark" src="assets/issues-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Issues screen. GitHub is connected; two cards offer to connect Linear and Sentry. Under them the open issues of the project: number 12, Login allows unlimited attempts, which has a task and says your turn, and number 13, Orders need pagination, with the button Start in editor. In the dark appearance." />
+            </a>
+            <figcaption>Issues from the tracker. <b>Start in editor</b> turns one into a task with its title and text.</figcaption>
+          </figure>
+      </div>
+      <ul class="all">
+          <li>Issues of GitHub, GitLab and Linear, listed per project</li>
+          <li>Search by name, key, state, label and assignee; five orders to sort by</li>
+          <li><b>Start</b> makes a task from an issue; <b>Open in editor</b> goes to the one in work</li>
+          <li>An issue opens beside the list: description, labels, attachments, comments</li>
+          <li>A pull or merge request opens beside it: description, comments, files, how it stands</li>
+          <li>An issue with an open request asks: go on with its branch, or start anew</li>
+          <li>Pictures of an issue are fetched with your own sign-in</li>
+          <li>Nothing is ever written back to the tracker</li>
+          <li>Sentry: unresolved errors of the project, and a task from one with its stack trace</li>
+          <li>A Sentry task's request says “Fixes …”, so the error is resolved when the fix ships</li>
+          <li>SonarQube and SonarCloud: the quality gate, the worst findings, <b>Fix</b> starts a task</li>
+          <li>Health: what each project is missing, read from its files, each with a task that fixes it</li>
+          <li>Automations: start a task every day at a time, or when an issue gets a label</li>
+          <li>Automations: run the checks when a request opens, clean up when it is merged</li>
+          <li>A conversation begun in Claude Code is brought in and goes on as a task</li>
+          <li><b>Set up with an agent</b>: an agent adds your repositories and picks your Linear teams</li>
+          <li>A first-run tour through trackers, agents and the code</li>
       </ul>
     </section>
-
-    <section class="section" id="how" aria-labelledby="how-title">
-      <h2 id="how-title" class="section-title">How a task goes</h2>
-      <div class="steps">
-        <ol>
-          <li>
-            <h3>Say what should be done</h3>
-            <p>
-              Pick the project and the agent on the first screen and describe the task.
-              In a git project the editor makes a branch and a working copy for it, and
-              the agent starts there.
-            </p>
-          </li>
-          <li>
-            <h3>Answer when it asks</h3>
-            <p>
-              In the mode that asks first, the agent asks before it changes a file. The
-              question waits under <b>Needs you</b> and in the conversation: allow this
-              edit, always allow edits, or don't.
-            </p>
-          </li>
-          <li>
-            <h3>Read what it wrote</h3>
-            <p>
-              The lines it wrote are highlighted in the code until you keep them or undo
-              them. Changes shows the whole difference, Preview shows the app running,
-              Checks runs the tests.
-            </p>
-          </li>
-          <li>
-            <h3>Commit and merge</h3>
-            <p>
-              Tick what goes into the commit, push, open the pull request and merge it
-              when its checks are green. Cleaning up removes the task's working copy and
-              leaves yours alone.
-            </p>
-          </li>
-        </ol>
-        <div class="shots">
+    <section class="section stage" id="start" aria-labelledby="start-title">
+      <p class="eyebrow">Part 2 of 9</p>
+      <h2 id="start-title" class="section-title">Starting it</h2>
+      <p class="prose stage-lead">Pick the project and the agent and say what should be done. The task gets a branch and a working copy of its own, so five tasks can run next to each other and your own folder stays as you left it. One agent, a team of three, or a race between several.</p>
+      <div class="stage-shots pair">
           <figure>
             <a class="shot" href="assets/home-light.png" target="_blank" rel="noopener" title="Open full size">
               <img class="shot-light" src="assets/home-light.png" width="1280" height="800" loading="lazy" decoding="async"
-                   alt="The first screen. Its heading says one thing needs you and three things wait for your next word. Under the row for a new task, a card Needs you holds an agent's question, Edit src/middleware/rateLimit.ts, with the buttons Allow this edit, Always allow edits, Do not edit and Open. Under it, the list Your turn with three tasks and what each agent said last." />
+                   alt="The first screen. Its heading says one thing needs you and three things wait for your next word. Under the row for a new task, a card Needs you holds an agent&#x27;s question with the buttons Allow this edit, Always allow edits, Do not edit and Open. Under it, the list Your turn with three tasks." />
               <img class="shot-dark" src="assets/home-dark.png" width="1280" height="800" loading="lazy" decoding="async"
-                   alt="The first screen with an agent's question under Needs you and three tasks under Your turn, in the editor's dark appearance." />
+                   alt="The first screen. Its heading says one thing needs you and three things wait for your next word. Under the row for a new task, a card Needs you holds an agent&#x27;s question with the buttons Allow this edit, Always allow edits, Do not edit and Open. Under it, the list Your turn with three tasks. In the dark appearance." />
             </a>
-            <figcaption>The first screen: one agent asks before it edits, three have finished their turn.</figcaption>
+            <figcaption>The first screen: the row that starts a task, and every task by what it waits for.</figcaption>
           </figure>
+          <figure>
+            <a class="shot" href="assets/race-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/race-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Compare view of a race. Two cards, one for each agent that was given the same task: what each said, how long it took, how many files it changed. On the right, Pick a result, with a button to use one agent&#x27;s result and one to have the other agent review it first." />
+              <img class="shot-dark" src="assets/race-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Compare view of a race. Two cards, one for each agent that was given the same task: what each said, how long it took, how many files it changed. On the right, Pick a result, with a button to use one agent&#x27;s result and one to have the other agent review it first. In the dark appearance." />
+            </a>
+            <figcaption>A race: the same task given to two agents, their results side by side.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/team-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/team-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="A task taken by a team. A panel in the conversation lists Plan, Build, Review and Checks, each with the agent that did it and a tick, and says the team has finished. Under it the reviewer&#x27;s verdict: fine." />
+              <img class="shot-dark" src="assets/team-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="A task taken by a team. A panel in the conversation lists Plan, Build, Review and Checks, each with the agent that did it and a tick, and says the team has finished. Under it the reviewer&#x27;s verdict: fine. In the dark appearance." />
+            </a>
+            <figcaption>A team: one agent plans, one builds, one reviews, then the checks.</figcaption>
+          </figure>
+      </div>
+      <ul class="all">
+          <li>Claude Code, Codex and Gemini CLI over the Agent Client Protocol, on your own accounts</li>
+          <li>A practice agent that calls no model and spends nothing</li>
+          <li>Any other agent that runs in a terminal: <b>It runs in a terminal</b></li>
+          <li>Agents found on the computer, the protocol's registry, API keys, local models</li>
+          <li>The model and how hard it thinks are picked on the row, as that agent had them last</li>
+          <li><b>No agent: I work by hand</b>: a task for you alone, handed to an agent later if you like</li>
+          <li>A branch and a working copy per task in a git project; or the folder as it is</li>
+          <li>A working copy the project has already can be used; the branch can be named</li>
+          <li><b>Another folder</b> makes a project of any folder, with git or without</li>
+          <li>A team: one agent plans, one builds, one reviews, then the checks run</li>
+          <li>A race: two or more agents, each in its own copy, and one result is kept</li>
+          <li>The project's rules are told to every agent, and a correction offers to become a rule</li>
+          <li>Tool servers (MCP) from Settings go to every agent: Sentry, Figma, Notion, Jira, Slack…</li>
+          <li>The editor is a tool server itself: agents see other tasks and leave notes for them</li>
+          <li>Services per task: its own compose project, with taken ports moved to free ones</li>
+          <li>Values of a task over the project's <code>.env</code>, secrets masked</li>
+          <li>What <code>.env.example</code> names and nothing provides is listed</li>
+          <li>Projects in folders on a rail at the bottom of every screen</li>
+      </ul>
+    </section>
+    <section class="section stage" id="plan" aria-labelledby="plan-title">
+      <p class="eyebrow">Part 3 of 9</p>
+      <h2 id="plan-title" class="section-title">Planning it</h2>
+      <p class="prose stage-lead">Before code, the work can be laid out as blocks joined into a flow. The agent is held to the plan: it builds a block at a time, each built block keeps the lines it was built in and the test that proves it. And the other way round: the Map draws what the code that changed is tied to.</p>
+      <div class="stage-shots pair">
+          <figure>
+            <a class="shot" href="assets/plan-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/plan-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Plan view. A flow of blocks drawn on a dotted ground: a step, Request to POST /login, an arrow down to a question in a diamond, Over the limit?, an arrow marked yes down to the step Respond 429, and a note, Never hardcode the limit. Above, buttons add a step, a question and a note, draft the plan from the issue or draw it from the code." />
+              <img class="shot-dark" src="assets/plan-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Plan view. A flow of blocks drawn on a dotted ground: a step, Request to POST /login, an arrow down to a question in a diamond, Over the limit?, an arrow marked yes down to the step Respond 429, and a note, Never hardcode the limit. Above, buttons add a step, a question and a note, draft the plan from the issue or draw it from the code. In the dark appearance." />
+            </a>
+            <figcaption>Plan: steps, a question and a note, joined into a flow chart by hand or drafted by the agent.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/plan-built-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/plan-built-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Plan view with one block marked as built. A panel beside the flow says what the block should do, what it comes after, that it was built in src/middleware/rateLimit.ts at line 3, what proves it, and which agent built it, with the buttons Build it again and I will do it myself." />
+              <img class="shot-dark" src="assets/plan-built-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Plan view with one block marked as built. A panel beside the flow says what the block should do, what it comes after, that it was built in src/middleware/rateLimit.ts at line 3, what proves it, and which agent built it, with the buttons Build it again and I will do it myself. In the dark appearance." />
+            </a>
+            <figcaption>A built block says where in the code it is, what proves it and who built it.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/map-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/map-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Map view, in four cards. Flow: a chart of what happens when a request comes in, with a question in a diamond and the step this task changed in green. Tree: the files and what each defines. Dependencies: which files need the changed one. Calls: who calls the new function and what it calls." />
+              <img class="shot-dark" src="assets/map-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Map view, in four cards. Flow: a chart of what happens when a request comes in, with a question in a diamond and the step this task changed in green. Tree: the files and what each defines. Dependencies: which files need the changed one. Calls: who calls the new function and what it calls. In the dark appearance." />
+            </a>
+            <figcaption>Map: a flow chart of how the code works, the files, what needs them and what they call.</figcaption>
+          </figure>
+      </div>
+      <ul class="all">
+          <li>Plan: steps, questions and notes as blocks; dragged together into a flow</li>
+          <li><b>Build this block</b> and <b>Build the next block</b>: one block at a time</li>
+          <li>A built block keeps where it was built, by whom, and the test that proves it</li>
+          <li>A block the agent thinks is missing waits for <b>Add it to the plan</b> or <b>Not needed</b></li>
+          <li><b>I will do it myself</b> takes a block from the agent; <b>Give it back</b> returns it</li>
+          <li><b>Draft from the issue</b> and <b>Draw from the code</b> fill the plan</li>
+          <li>The plan goes with every message, and the plan for this turn stands in the conversation</li>
+          <li><b>Tidy up</b> lays the flow out again</li>
+          <li>Map: the changed files, what each defines, who needs it, what it calls</li>
+          <li>Map: a file, a definition and a box each open the code at their line</li>
+          <li>Map: a flow chart drawn from how the agent describes the code</li>
+      </ul>
+    </section>
+    <section class="section stage" id="agent" aria-labelledby="agent-title">
+      <p class="eyebrow">Part 4 of 9</p>
+      <h2 id="agent-title" class="section-title">The agent at work</h2>
+      <p class="prose stage-lead">The conversation is made to be read by someone who was away: a finished turn is one line, a question is never folded, and coming back says where you stopped and what happened since. What the agent needs to see goes with the message, and the machine is not eaten by five agents at once.</p>
+      <div class="stage-shots pair">
+          <figure>
+            <a class="shot" href="assets/code-light.png" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/code-light.png" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="A task. At the top, the task&#x27;s title, its branch and the views Plan, Code, Changes, Preview, Map and Checks. On the left, the project&#x27;s files. In the middle, the code, with a bar that says the agent wrote the highlighted line and offers Keep and Undo. On the right, the conversation." />
+              <img class="shot-dark" src="assets/code-dark.png" width="1280" height="800" loading="lazy" decoding="async"
+                   alt="A task. At the top, the task&#x27;s title, its branch and the views Plan, Code, Changes, Preview, Map and Checks. On the left, the project&#x27;s files. In the middle, the code, with a bar that says the agent wrote the highlighted line and offers Keep and Undo. On the right, the conversation. In the dark appearance." />
+            </a>
+            <figcaption>The conversation beside the code it is about.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/load-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/load-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The header shows the load and the limit, 30% of 70%, and its panel says how much of all processors is busy, what this task takes and what everything else on the computer takes. The conversation says where you stopped: the editor asked the agent to lighten the load when the processor was above the limit." />
+              <img class="shot-dark" src="assets/load-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The header shows the load and the limit, 30% of 70%, and its panel says how much of all processors is busy, what this task takes and what everything else on the computer takes. The conversation says where you stopped: the editor asked the agent to lighten the load when the processor was above the limit. In the dark appearance." />
+            </a>
+            <figcaption>A limit on the processor: what takes it, and the editor asking the heaviest agent to lighten the load.</figcaption>
+          </figure>
+      </div>
+      <ul class="all">
+          <li>The answer streams in; tool calls and questions are shown as they come</li>
+          <li>A finished turn folds to one line: how long, how many steps, how many messages</li>
+          <li>Runs of steps fold too: “Ran 8 commands, read 3 files”; <b>All steps</b> unfolds</li>
+          <li>Answers in Markdown; a file the agent names opens at the line it names</li>
+          <li>The model, the mode and the agent's own settings in the head, remembered</li>
+          <li>How full the context is and what the task has cost, in the head</li>
+          <li>A daily budget, and what each agent and each task has cost</li>
+          <li>A checkpoint before every message; <b>Look back</b> rewinds and keeps your own lines</li>
+          <li>Coming back says where you stopped and what happened since</li>
+          <li>Several chats in one task, each with its own agent, working at once</li>
+          <li>A chat beside the main one only reads until <b>Let it change files</b></li>
+          <li><b>Hand the task to…</b> another agent, which is told what was said</li>
+          <li>A session is picked up after sleep or a restart</li>
+          <li>Attach: pictures, files and folders, any file of the computer, sound</li>
+          <li>Attach: the problems, what a terminal printed, the changes so far, a commit</li>
+          <li>A long paste becomes a card instead of a wall of text</li>
+          <li><code>@</code> finds a file; <code>/</code> lists the agent's own commands</li>
+          <li><kbd>⌘K</kbd> on picked code asks the agent about exactly that</li>
+          <li>The agent is told what you changed by hand, and stops when you start typing in its file</li>
+          <li>Notifications for a question, an ended turn, failed checks, a request ready to merge</li>
+          <li>The computer is kept awake while an agent works</li>
+          <li>A limit on the processor and one on memory, lower on battery if you like</li>
+          <li>Over the limit, one step at a time: nothing new starts, the heaviest agent is asked, its commands are slowed, its next turn waits</li>
+          <li>What an agent left running in the background is counted with its task</li>
+          <li>Never held: the task on screen, the last one working, one marked <b>Important</b></li>
+      </ul>
+    </section>
+    <section class="section stage" id="code" aria-labelledby="code-title">
+      <p class="eyebrow">Part 5 of 9</p>
+      <h2 id="code-title" class="section-title">The code</h2>
+      <p class="prose stage-lead">An editor to work in, not a viewer of what the agent did: language servers, split panes, search across the project, a tree that does what a file manager does, and a terminal under every view. What you typed and did not save is still there after a crash.</p>
+      <div class="stage-shots one">
+          <figure>
+            <a class="shot" href="assets/tests-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/tests-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="A Python test file in the editor with a mark at each test: two green, one red. The tree marks the file and its folder as failing. Under the code, the Tests tab lists the three tests, the failed one first with what it asserted, and buttons run all tests, the tests of this file, or the failed ones." />
+              <img class="shot-dark" src="assets/tests-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="A Python test file in the editor with a mark at each test: two green, one red. The tree marks the file and its folder as failing. Under the code, the Tests tab lists the three tests, the failed one first with what it asserted, and buttons run all tests, the tests of this file, or the failed ones. In the dark appearance." />
+            </a>
+            <figcaption>Tests run from the code: a mark at each test, and the Tests tab with the failed one first.</figcaption>
+          </figure>
+      </div>
+      <ul class="all">
+          <li>Language servers for TypeScript and Python, with the project's own environment</li>
+          <li>Completions that bring their imports; Python offers modules not imported yet</li>
+          <li>Go to definition, a note on hover with the definition's place, quick fixes on <kbd>⌘.</kbd></li>
+          <li>Format on save; indentation per kind of file</li>
+          <li>Colours by meaning: functions, types and named arguments apart</li>
+          <li>Folding, indent guides, a ruler at the longest line you allow</li>
+          <li>Ready blocks for try, catch and finally in several languages</li>
+          <li>Panes split to the right and down, any number; tabs dragged between them</li>
+          <li>A file only looked at shares one tab; pressed twice, it stays</li>
+          <li><kbd>⇧⌘T</kbd> opens the closed tab again; a wheel click closes one</li>
+          <li>Unsaved text is kept apart from the file and survives a crash, with its undo history</li>
+          <li>Search and replace across the project: case, whole words, patterns, folders</li>
+          <li><kbd>⌘K</kbd> searches tasks, files, conversations, commands and the code</li>
+          <li>The tree: new, rename, delete and put back, drag, cut and paste</li>
+          <li>A new name is completed from the files around it</li>
+          <li>New Java and Kotlin files start with their package; a Python package gets its <code>__init__.py</code></li>
+          <li>Names coloured by what git says, with a letter for those who do not see colours</li>
+          <li>The tree follows the disk within a second; open folders are as you left them</li>
+          <li>A SQLite file opens as its tables</li>
+          <li>A real terminal in the task's folder, under every view; several of them</li>
+          <li>Run: the project's scripts, its Procfile, its compose services, a shell inside a container</li>
+          <li>Run knows Django, FastAPI, Flask, Rails, Laravel, Go and Celery by their files</li>
+          <li>A mark at each test runs it: pytest, vitest, jest, cargo, go</li>
+          <li>Tests: run all, one file, the failed ones; failures stand in Problems and on the tree</li>
+          <li>Problems: what the checks, the tests and the language servers report</li>
+          <li>Menus on a right click everywhere, with keys, and reasons for what cannot be done</li>
+          <li>Every pane has an edge to drag; the files and the conversation fold away</li>
+          <li>Light, dark, or as the computer has it</li>
+      </ul>
+    </section>
+    <section class="section stage" id="review" aria-labelledby="review-title">
+      <p class="eyebrow">Part 6 of 9</p>
+      <h2 id="review-title" class="section-title">Reading what it wrote</h2>
+      <p class="prose stage-lead">Every line says who wrote it. You keep the agent's lines or take them back, one by one or a file at a time, and the checks say whether the thing still builds and passes before anybody else sees it.</p>
+      <div class="stage-shots pair">
           <figure>
             <a class="shot" href="assets/changes-light.png" target="_blank" rel="noopener" title="Open full size">
               <img class="shot-light" src="assets/changes-light.png" width="1280" height="800" loading="lazy" decoding="async"
-                   alt="The Changes view of a task. On the left, the tabs Not committed, Committed and Pushed, the changed file with a tick, the commit message and what happens after the commit. In the middle, the difference: the line limit: 5 in red and limit: limits.login in green, marked as line 7, written by the agent, with Revert this change. On the right, the conversation." />
+                   alt="The Changes view of a task. On the left, the tabs Not committed, Committed and Pushed, the changed file with a tick, the commit message and what happens after the commit. In the middle, the difference, marked as written by the agent, with Revert this change." />
               <img class="shot-dark" src="assets/changes-dark.png" width="1280" height="800" loading="lazy" decoding="async"
-                   alt="The Changes view with the changed file, the commit message and the one changed line in red and green, in the editor's dark appearance." />
+                   alt="The Changes view of a task. On the left, the tabs Not committed, Committed and Pushed, the changed file with a tick, the commit message and what happens after the commit. In the middle, the difference, marked as written by the agent, with Revert this change. In the dark appearance." />
             </a>
             <figcaption>Changes: what goes into the commit, and each change with who wrote it.</figcaption>
           </figure>
-        </div>
+          <figure>
+            <a class="shot" href="assets/checks-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/checks-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Checks view. On the left, Done when: Lint is clean, passed, and Unit tests pass, which failed before the last change. In the middle, the command of the picked check and what it printed. A line at the bottom says a failed check stands in the way of Merge now." />
+              <img class="shot-dark" src="assets/checks-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Checks view. On the left, Done when: Lint is clean, passed, and Unit tests pass, which failed before the last change. In the middle, the command of the picked check and what it printed. A line at the bottom says a failed check stands in the way of Merge now. In the dark appearance." />
+            </a>
+            <figcaption>Checks: what must hold for the task to be done. A failed one stands in the way of the merge.</figcaption>
+          </figure>
       </div>
+      <ul class="all">
+          <li>Lines marked by who wrote them since your last review: the agent, or you</li>
+          <li><b>Keep</b> and <b>Undo</b> for a line, a file, or from the tree and the tab</li>
+          <li>Changes in three parts: not committed, committed, pushed</li>
+          <li>Ticks choose the files and the single changes that go into a commit</li>
+          <li>The commit message is written by the agent if you ask</li>
+          <li>Add to the last commit; undo a commit that is not pushed; revert one that is</li>
+          <li><b>Since last visit</b> shows only what is new to you</li>
+          <li>A line of a change is asked about, left out or reverted from its menu</li>
+          <li>Update from the base branch, in every part</li>
+          <li>Two open tasks that change the same lines are shown to each other</li>
+          <li>Checks: lint, tests and build, found from the project's files</li>
+          <li>A failed check goes to the agent with what it printed</li>
+          <li><b>Done when</b>: what must hold for the task to be done, ticked by you</li>
+          <li>A failed check stands in the way of <b>Merge now</b></li>
+          <li>A change to the files makes old verdicts old</li>
+      </ul>
+    </section>
+    <section class="section stage" id="preview" aria-labelledby="preview-title">
+      <p class="eyebrow">Part 7 of 9</p>
+      <h2 id="preview-title" class="section-title">Seeing it run, whatever it is</h2>
+      <p class="prose stage-lead">“Look at it” means something else for every kind of work. For a page it is the page; for an API it is a request and what changed in the contract; for a migration it is running it there and back. Preview has a tab for each, and each compares the task with the branch it started from.</p>
+      <div class="stage-shots gallery">
+          <figure>
+            <a class="shot" href="assets/preview-web-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/preview-web-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of a web app: the same sign-in page at three widths side by side, phone 320, tablet 768 and laptop 1024, with a switch between light and dark and tools to pick an element or draw on the page." />
+              <img class="shot-dark" src="assets/preview-web-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of a web app: the same sign-in page at three widths side by side, phone 320, tablet 768 and laptop 1024, with a switch between light and dark and tools to pick an element or draw on the page. In the dark appearance." />
+            </a>
+            <figcaption><b>Web.</b> The page at several widths at once, light and dark.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/api-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/api-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of an API. On the left, the operations of the running service. On the right, POST /orders with its body, the answer 201 Created in 2 milliseconds, and the button Show it to the agent." />
+              <img class="shot-dark" src="assets/api-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of an API. On the left, the operations of the running service. On the right, POST /orders with its body, the answer 201 Created in 2 milliseconds, and the button Show it to the agent. In the dark appearance." />
+            </a>
+            <figcaption><b>API.</b> The operations of the service, a request and its answer.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/contract-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/contract-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of an API with the contract compared against the base: 2 breaking, 1 safe. POST /orders is marked changed, with two lines marked Breaks clients: the body now needs count, and the 201 answer no longer has total." />
+              <img class="shot-dark" src="assets/contract-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of an API with the contract compared against the base: 2 breaking, 1 safe. POST /orders is marked changed, with two lines marked Breaks clients: the body now needs count, and the 201 answer no longer has total. In the dark appearance." />
+            </a>
+            <figcaption><b>Contract.</b> What the task changed for those who call the API.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/database-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/database-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of a database. The migration the task added is read step by step: creates a table, adds a column, and drops a column, which is marked as losing data. Under it, a trial of the migrations that failed, with what it printed, and the tables of the database." />
+              <img class="shot-dark" src="assets/database-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of a database. The migration the task added is read step by step: creates a table, adds a column, and drops a column, which is marked as losing data. Under it, a trial of the migrations that failed, with what it printed, and the tables of the database. In the dark appearance." />
+            </a>
+            <figcaption><b>Database.</b> Migrations read step by step, with what loses data marked, and tried.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/emails-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/emails-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of an email. A list of the project&#x27;s templates on the left. On the right, one of them at the width of a wide window in dark, with the values it fills in and what mail clients will do to it." />
+              <img class="shot-dark" src="assets/emails-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of an email. A list of the project&#x27;s templates on the left. On the right, one of them at the width of a wide window in dark, with the values it fills in and what mail clients will do to it. In the dark appearance." />
+            </a>
+            <figcaption><b>Emails.</b> A template at the widths mail is read at, with its values.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/infra-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/infra-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of infrastructure. What the task changed, tool by tool: Terraform, Kubernetes, the Dockerfile and Compose, with five changes marked to look at twice, such as a resource that is removed and a container that runs privileged." />
+              <img class="shot-dark" src="assets/infra-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of infrastructure. What the task changed, tool by tool: Terraform, Kubernetes, the Dockerfile and Compose, with five changes marked to look at twice, such as a resource that is removed and a container that runs privileged. In the dark appearance." />
+            </a>
+            <figcaption><b>Infrastructure.</b> What the task changes, with the dangerous changes marked.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/perf-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/perf-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of size. A table of the build packed with gzip: scripts and pages on the base and on the task, with the change in bytes and percent, and the files that differ most." />
+              <img class="shot-dark" src="assets/perf-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of size. A table of the build packed with gzip: scripts and pages on the base and on the task, with the change in bytes and percent, and the files that differ most. In the dark appearance." />
+            </a>
+            <figcaption><b>Size and speed.</b> The build and the benchmarks, against the base.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/jobs-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/jobs-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of jobs. The background jobs of the project, the ones the task changed first. One Celery task is picked, with its arguments, the buttons Run and Run here, past the queue, and what its run printed." />
+              <img class="shot-dark" src="assets/jobs-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of jobs. The background jobs of the project, the ones the task changed first. One Celery task is picked, with its arguments, the buttons Run and Run here, past the queue, and what its run printed. In the dark appearance." />
+            </a>
+            <figcaption><b>Jobs.</b> A background job started with its arguments, here.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/metrics-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/metrics-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of numbers. A table of the metrics the task changed: accuracy on the base and on the task, called better, and loss, called worse." />
+              <img class="shot-dark" src="assets/metrics-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of numbers. A table of the metrics the task changed: accuracy on the base and on the task, called better, and loss, called worse. In the dark appearance." />
+            </a>
+            <figcaption><b>Numbers.</b> Metrics and tables, before and now.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/package-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/package-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of a package. What the task changed in what the code hands out: one function taken away, under Breaks the code that uses it; three changes under Worth a look; one new function." />
+              <img class="shot-dark" src="assets/package-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="Preview of a package. What the task changed in what the code hands out: one function taken away, under Breaks the code that uses it; three changes under Worth a look; one new function. In the dark appearance." />
+            </a>
+            <figcaption><b>Package.</b> What changed for those who use the library.</figcaption>
+          </figure>
+      </div>
+      <ul class="all">
+          <li><b>Web</b>: the page at several widths, light and dark, each its own frame</li>
+          <li>Pick an element or draw on the page, and it goes to the agent in words</li>
+          <li>The requests the page makes, on a timeline, kept as a set</li>
+          <li><b>iOS simulator</b> and <b>Android emulator</b>: start a device, see it live, tap and type</li>
+          <li>A built <code>.app</code> or <code>.apk</code> is installed and started</li>
+          <li>Links to where the branch is deployed, at the head of Preview</li>
+          <li><b>API</b> from OpenAPI or Swagger, GraphQL by introspection, gRPC by reflection</li>
+          <li>Send a request: status, time, size; the project's headers go along</li>
+          <li><b>Contract</b>: what breaks callers, what is worth a look, what is safe</li>
+          <li>Send 5 to 50 times: the median and the spread</li>
+          <li>Sets of requests, and <b>Compare with the base</b> in rounds</li>
+          <li>Answers compared as data, with the path that differs named</li>
+          <li><b>Where the time went</b>: own code, the database, other services, from traces</li>
+          <li>N+1 queries and errors flagged; a profile of the Python code that was slow</li>
+          <li><b>Database</b>: migrations of Alembic, Django, Prisma and more, plain SQL too</li>
+          <li>Steps that lose data and steps that lock a table are marked apart</li>
+          <li><b>Try them</b>: up, down and up again on the task's own database</li>
+          <li>Tables and a query that changes nothing until you allow it</li>
+          <li>For PostgreSQL: sizes, missing and unused indexes, and the plan of a query</li>
+          <li>A snapshot of the data is taken and put back</li>
+          <li><b>Jobs</b>: Celery, Dramatiq, Sidekiq, Active Job, management commands, scripts</li>
+          <li>A job is run with its arguments, or here, past its queue</li>
+          <li><b>Emails</b>: templates of many engines and MJML, at phone, 600 and wide</li>
+          <li>Values for what a template fills in; what mail clients will do to it is said</li>
+          <li><b>Infra</b>: Terraform, Helm, Kubernetes, Docker and CI files, risky changes marked</li>
+          <li><code>validate</code>, <code>plan</code> and <code>template</code> on a press; nothing is ever applied</li>
+          <li><b>Perf</b>: the size of the build by kind, and benchmarks, against the base</li>
+          <li><b>Package</b>: what the library hands out, and the README's examples run</li>
+          <li><b>Metrics</b>: files of numbers and tables, before and now, better or worse</li>
+          <li>Everything in Preview has <b>Show it to the agent</b></li>
+      </ul>
+    </section>
+    <section class="section stage" id="merge" aria-labelledby="merge-title">
+      <p class="eyebrow">Part 8 of 9</p>
+      <h2 id="merge-title" class="section-title">The request, the pipeline, the merge</h2>
+      <p class="prose stage-lead">The task ends where the work of a team ends: a pull or merge request, its review, its pipeline. They are in the same window as the code, and the comments of the review go to the same agent that wrote the lines.</p>
+      <div class="stage-shots pair">
+          <figure>
+            <a class="shot" href="assets/request-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/request-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Changes view on the tab of pull request 128. On the left, what must hold before it can merge, conflicts, checks and review, each with a tick; what happens when it merges; and the button Merge now. Under it, the pipeline. In the middle, the difference the reviewer sees." />
+              <img class="shot-dark" src="assets/request-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The Changes view on the tab of pull request 128. On the left, what must hold before it can merge, conflicts, checks and review, each with a tick; what happens when it merges; and the button Merge now. Under it, the pipeline. In the middle, the difference the reviewer sees. In the dark appearance." />
+            </a>
+            <figcaption>The request of a task: what stands before the merge, and <b>Merge now</b>.</figcaption>
+          </figure>
+          <figure>
+            <a class="shot" href="assets/pipeline-light.jpg" target="_blank" rel="noopener" title="Open full size">
+              <img class="shot-light" src="assets/pipeline-light.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The pipeline of a task&#x27;s branch. The workflow CI has failed: its failed job is listed first with a button to run it again, and buttons run the failed ones or all of them again. A second workflow, Deploy preview, went well." />
+              <img class="shot-dark" src="assets/pipeline-dark.jpg" width="1440" height="900" loading="lazy" decoding="async"
+                   alt="The pipeline of a task&#x27;s branch. The workflow CI has failed: its failed job is listed first with a button to run it again, and buttons run the failed ones or all of them again. A second workflow, Deploy preview, went well. In the dark appearance." />
+            </a>
+            <figcaption>The pipeline: what failed first, each job run again with one press.</figcaption>
+          </figure>
+      </div>
+      <ul class="all">
+          <li>Push, alone or with a request opened for it, right after the commit</li>
+          <li>A folder without git: <b>Start git here</b>, with an ignore file suggested</li>
+          <li><b>Connect a remote repository</b>, or make one on GitHub from the same form</li>
+          <li>Pull requests on GitHub and merge requests on GitLab, through your own sign-in</li>
+          <li>The comments of the review are listed; one or all go to the agent</li>
+          <li>A reply to a comment goes back to the host</li>
+          <li>The pipeline of the branch: failed, running, waiting, by stage</li>
+          <li>A failed job is run again with one press; all of them, or a stop, with two</li>
+          <li><b>Merge now</b>: merge, remove the branch and the working copy, archive the task</li>
+          <li><b>Merge by itself</b>: the same, as soon as the checks are green</li>
+          <li>A request with failed checks, running checks or a conflict cannot be merged</li>
+          <li>Home sorts by it: checks failed, checks running, ready to merge, merged and not cleaned up</li>
+          <li><b>Ready to merge</b>: one press merges and finishes every request that can be</li>
+          <li>Cleaning up removes the editor's working copy and never yours</li>
+      </ul>
+    </section>
+    <section class="section stage" id="after" aria-labelledby="after-title">
+      <p class="eyebrow">Part 9 of 9</p>
+      <h2 id="after-title" class="section-title">After the merge</h2>
+      <p class="prose stage-lead">Where the branch is deployed is linked from its Preview. What goes wrong there comes back as the next task: an error in production with its stack trace, a finding of the scanner, an issue somebody filed. The circle is closed in the same window it began in.</p>
+      <ul class="all">
+          <li>Deployments of GitHub and environments of GitLab, linked from the task</li>
+          <li>Sentry errors of the project become tasks; the fix resolves the error</li>
+          <li>SonarQube findings become tasks with the rule, the file and the line</li>
+          <li>An automation cleans up after a merge</li>
+          <li>An automation starts a task when an issue gets a label</li>
+      </ul>
     </section>
 
     <section class="section" aria-labelledby="yours">

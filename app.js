@@ -208,9 +208,9 @@ const PROJECTS = [
   {
     name: 'Agent Editor',
     statsKey: 'agent-editor', // matches a key in stats.json
-    tagline: 'A code editor where coding agents work on your tasks',
+    tagline: 'The whole way from a task to a deploy, in one window',
     description:
-      'Claude Code, Codex and Gemini work on your tasks side by side, each task on its own branch in its own copy of the code. You read what the agent wrote, see the changes, run the app and the tests, and merge, in one window. Runs on your computer with your own agent accounts. A work in progress, built from source.',
+      'An issue becomes a task, and Claude Code, Codex or Gemini works on it in its own copy of the code. The plan, the code, the changes, the tests, previews for web, mobile, API, database, emails and infrastructure, the pull request and its pipeline are all next to it. Runs on your computer with your own agent accounts. A work in progress, built from source.',
     platforms: ['Desktop app'],
     tags: ['macOS', 'Rust', 'Tauri', 'Solid', 'Local-first'],
     icon: '🤖',
