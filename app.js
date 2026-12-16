@@ -93,7 +93,7 @@ const PROJECTS = [
     links: [
       { label: 'Learn more', url: 'products/games-table/' },
       { label: 'Open app', url: 'https://games-table-bay.vercel.app' },
-      { label: 'iOS beta', url: 'https://testflight.apple.com/join/7XYcknae', icon: 'apple' },
+      { label: 'App Store', url: 'https://apps.apple.com/app/gamestable/id6806613778', icon: 'apple' },
       { label: 'GitHub', url: 'https://github.com/mrWD/games-table', icon: 'github' },
     ],
   },
@@ -110,7 +110,7 @@ const PROJECTS = [
     links: [
       { label: 'Learn more', url: 'products/books-table/' },
       { label: 'Open app', url: 'https://books-table-six.vercel.app' },
-      { label: 'iOS beta', url: 'https://testflight.apple.com/join/554r8QcA', icon: 'apple' },
+      { label: 'App Store', url: 'https://apps.apple.com/app/bookstable/id6806613998', icon: 'apple' },
       { label: 'GitHub', url: 'https://github.com/mrWD/books-table', icon: 'github' },
     ],
   },
