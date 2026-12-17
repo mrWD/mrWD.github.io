@@ -37,7 +37,7 @@
         </nav>
       </div>
 
-      <p class="eyebrow">Last updated 12 December 2026</p>
+      <p class="eyebrow">Last updated 16 December 2026</p>
       <h1 class="title">IT Skills — privacy policy</h1>
       <p class="subtitle lead">
         IT Skills works without an account, and then your progress stays on your device. An
@@ -172,6 +172,34 @@
       </p>
     </section>
 
+    <section class="section" aria-labelledby="protection">
+      <h2 id="protection" class="section-title">Protection against automated sign-ups</h2>
+      <p class="prose">
+        Before you create an account, sign in or ask for a reset code, the app solves a small
+        computation on your device (a &ldquo;proof of work&rdquo;). No other company is involved
+        and nothing about you or your device is collected for it; the server keeps which
+        computations were used until they expire, 10 minutes later, so that none is used twice. It
+        also counts sign-ups, reset requests and refused requests per 10 minutes — numbers with no
+        person in them, kept 8 days — to alert us to attacks.
+      </p>
+      <p class="prose">
+        If you try to create an account with an address that already has one, the app does not
+        say so (that would tell anyone which addresses have accounts); we send that address an
+        e-mail saying it already has an account and how to sign in or reset the password. The
+        account the app made for you then keeps the address you typed and a hash of the password
+        you chose — it is not an account anyone can sign in to with that address — for as long as
+        that account exists, or until the account that has the address is deleted (then the
+        address goes from it). Signing in to your real account from the app moves what you did
+        into it; the other account is deleted a week after its last device left it, unless it
+        holds progress, which we then keep so that we can help you find it if you write to us.
+        While its address is not confirmed, you can change it in the app with the same password.
+      </p>
+      <p class="prose">
+        New passwords are compared on our server with a public list of the most common passwords;
+        a password on it is refused. Nothing is sent anywhere for this.
+      </p>
+    </section>
+
     <section class="section" aria-labelledby="reset">
       <h2 id="reset" class="section-title">Password reset</h2>
       <p class="prose">
@@ -185,8 +213,9 @@
         The server e-mails the code to the account&rsquo;s address, in Russian, German or
         English, as the app is, through our Gmail account (see
         <a href="#processors">Who else handles it</a>). If no code reaches you, write to us from
-        the account&rsquo;s address. These two — the confirmation and the reset code — are the
-        only e-mails the server sends you: no newsletters, no marketing.
+        the account&rsquo;s address. These — the confirmation, the reset code and, if someone tries
+        to create an account with your address, a note that it already has one — are the only
+        e-mails the server sends you: no newsletters, no marketing.
       </p>
       <p class="prose">
         If you write to us because you cannot reset your password yourself, support can give you
@@ -293,7 +322,8 @@
         twice. The server adds the counts into daily totals — per app version, platform and
         language, and per course, lesson and exercise with the language and code language they
         were shown in — and keeps nothing else of them. It does not record the IP address they
-        come from; it uses it, in memory only, to limit how often counts can be sent. The totals
+        come from; it uses it to limit how often counts can be sent, keeping only a hash of it, for
+        two hours at most. The totals
         are not linked to any account or device. We use them to find exercises that are too hard
         or broken, lessons people give up on, and which versions of the app are still in use, and
         keep them for 25 months.
@@ -400,21 +430,21 @@
         disk&rsquo;s encryption and by who can reach the server.
       </p>
       <p class="prose">
-        Like any server, ours sees the IP address each request comes from. It uses it for one
-        thing: to limit how often one address can create an account, sign in, ask for or enter a
-        reset code, send usage statistics or send a problem report. For the same reason it counts sign-ins and reset codes per e-mail
-        address, and requests per account. These counts are kept only in the server&rsquo;s
-        memory (the wrong reset codes of an account are counted with the code, above), never
-        written to its database or its log. An address is dropped some time after
-        its count has filled back up — an hour at most for an IP address, three hours for an
-        e-mail address — when the server next checks that limit or restarts for an update; until
-        then it can stay in memory for days.
+        Like any server, ours sees the IP address each request comes from. It uses it to limit how
+        often one address can create an account, sign in, ask for or enter a reset code, or send a
+        problem report or usage counts. For that the server keeps a count per address in its
+        database — not the address in clear, only a hash of it — and the same for an e-mail
+        address typed into a sign-in or a reset request, and for requests per account (the wrong
+        reset codes of an account are counted with the code, above). A count is deleted once it
+        has filled back up: within two hours for an IP address, four hours for an e-mail
+        address. Nothing of it is written to the server&rsquo;s log.
       </p>
       <p class="prose">
         To keep the server from being used to flood a mailbox, it also counts the e-mails it sends
         to each address, in its database: under a one-way hash of the address (SHA-256), never the
         address itself, with the time of the last e-mail. An address not yet confirmed gets at most
-        one confirmation e-mail and one reset code a day; a confirmed one at most three reset
+        one confirmation e-mail, one reset code and one note that it already has an account a day;
+        a confirmed one at most three reset
         codes, then one an hour. This record is deleted 48 hours after the last e-mail. When an
         e-mail cannot be delivered, the address&rsquo;s hash is marked so that the server stops
         writing to it; the mark stays until we remove it, and is deleted with the account. The
@@ -462,6 +492,9 @@
         <li><b>A reset code</b> — works for 15 minutes, or 60 minutes when support gives it to
           you. Its record (the hash, times and tries) stays until you ask for a new code, change
           the password in the app or delete the account.</li>
+        <li><b>An account made without an e-mail address</b> that holds no progress — deleted
+          after 30 days without use (the current app does not make such accounts; older versions
+          and devices joined with a pairing code may have).</li>
         <li><b>A confirmation e-mail</b> — the code works for 15 minutes and the link for 7 days;
           their record (the hashes, times and tries) goes 7 days after the last confirmation
           e-mail, or with the account.</li>
@@ -475,8 +508,8 @@
         <li><b>Usage statistics</b> — the daily totals for 25 months; the random number that
           came with a day&rsquo;s counts for 8 days; counts not sent yet, on the device, for at
           most 7 days.</li>
-        <li><b>IP and e-mail addresses counted against guessing</b> — in memory only, as
-          above.</li>
+        <li><b>IP and e-mail addresses counted against guessing</b> — as hashes, for a few hours
+          at most, as above.</li>
         <li><b>Server errors recorded in the database</b> — 30 days, and only the last
           1,000.</li>
         <li><b>Records of actions in the administration area</b> — 13 months.</li>

@@ -125,7 +125,8 @@
       </p>
       <ul class="prose">
         <li>the e-mail address, the password hash, any password-reset code and the confirmation
-          of the address, with the mark that mail does not reach it, if there is one;</li>
+          of the address, with the mark that mail does not reach it, if there is one; the address
+          also goes from any other account that tried to register it;</li>
         <li>the records of your devices (id, model, platform, dates) and every sign-in;</li>
         <li>all your progress, with its whole history: your name, goal and GitHub username, skill
           levels, lessons and tests, enrolled courses, the files and code of your course projects
@@ -161,11 +162,10 @@
         <li><b>Records of actions in the administration area</b> — if support looked at or
           deleted the account, the record of it names the account by its random id, never by its
           e-mail address, and is kept for 13 months.</li>
-        <li><b>The server&rsquo;s memory</b> — if you recently signed in or asked for a reset
-          code, your e-mail and IP address may still be counted there against password guessing.
-          They are never written anywhere, and are dropped some time after the count has filled
-          back up (an hour at most for an IP address, three hours for an e-mail address), when
-          the server next checks that limit or restarts for an update.</li>
+        <li><b>Counts against guessing</b> — if you recently signed in or asked for a reset code,
+          your e-mail and IP address may still be counted, as hashes in the server&rsquo;s
+          database, never in clear; each count is deleted once it has filled back up — within four
+          hours for an e-mail address, two hours for an IP address.</li>
         <li><b>Your other devices</b> — each device that was signed in to the account (every
           device, if we deleted it at your e-mailed request) is signed out the next time it
           connects, but keeps its copy of the progress, without an account, until the app is
