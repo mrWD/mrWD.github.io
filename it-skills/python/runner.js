@@ -195,6 +195,7 @@
     var site = pyodide.runPython('import site\nsite.getsitepackages()[0]');
     for (var i = 0; i < MODULES.length; i++) pyodide.FS.writeFile(site + '/' + MODULES[i], await read(MODULES[i]));
     var runner = pyodide.pyimport('_runner');
+    runner.ships(Object.keys(PACKAGES));
     var findImports = pyodide.pyimport('pyodide.code').find_imports;
     var loaded = {};
 
@@ -248,39 +249,67 @@
     }
 
     /**
+     * Loads the packages `want` names and imports its modules, between `loading` and `loaded`:
+     * the time this takes is not the program's.
+     */
+    async function prepare(want, request) {
+      if (!want.modules.length) return;
+      // The packages the run waits for, as a learner knows them: `sklearn` is scikit-learn.
+      var shown = [];
+      want.modules.forEach(function (module) {
+        var name = PACKAGES[module.split('.')[0]];
+        if (shown.indexOf(name) === -1) shown.push(name);
+      });
+      if (hooks && hooks.loading) hooks.loading(request, shown);
+      try {
+        if (want.names.length) await pyodide.loadPackage(want.names, { messageCallback: function () {}, errorCallback: function () {} });
+        want.names.forEach(function (name) {
+          loaded[name] = true;
+        });
+        // Importing scikit-learn the first time takes seconds of its own: done here, the
+        // program's import finds the module ready, and its time is its own work.
+        want.modules.forEach(function (module) {
+          try {
+            pyodide.runPython('import ' + module);
+            loaded[module] = true;
+          } catch (e) {
+            // A module that is not there: the program's own import reports it.
+          }
+        });
+      } finally {
+        if (hooks && hooks.loaded) hooks.loaded(request);
+      }
+    }
+
+    /**
      * Runs `code` as the program `filename` beside `files`, from the folder `cwd`, then
      * `after` (a check's asserts) with its names; with `module`, as `python -m` runs it. Resolves with what the program printed, its
      * exit status, the traceback if it failed and, with `collect`, the folder's files after.
+     *
+     * What the code imports loads first. A package imported only inside a call — pandas imports
+     * scipy for a Spearman correlation, a spline, a rolling window's weights — stops the run
+     * where it is asked for (`_Shipped` in _runner.py): it loads, the module asked for is
+     * imported (`scipy.stats`: seconds on a phone, not the program's), and the program runs
+     * again from the start, so only scipy's users pay for it.
      */
     async function run(request) {
-      var want = wanted(request);
-      if (want.modules.length) {
-        // The packages the run waits for, as a learner knows them: `sklearn` is scikit-learn.
-        var shown = [];
-        want.modules.forEach(function (module) {
-          var name = PACKAGES[module.split('.')[0]];
-          if (shown.indexOf(name) === -1) shown.push(name);
-        });
-        if (hooks && hooks.loading) hooks.loading(request, shown);
-        try {
-          if (want.names.length) await pyodide.loadPackage(want.names, { messageCallback: function () {}, errorCallback: function () {} });
-          want.names.forEach(function (name) {
-            loaded[name] = true;
-          });
-          // Importing scikit-learn the first time takes seconds of its own: done here, the
-          // program's import finds the module ready, and its time is its own work.
-          want.modules.forEach(function (module) {
-            try {
-              pyodide.runPython('import ' + module);
-              loaded[module] = true;
-            } catch (e) {
-              // A module that is not there: the program's own import reports it.
-            }
-          });
-        } finally {
-          if (hooks && hooks.loaded) hooks.loaded(request);
-        }
+      await prepare(wanted(request), request);
+      var asked = {};
+      for (;;) {
+        var out = await once(request);
+        var module = out.wanted;
+        delete out.wanted;
+        // A module's name, which is imported here (_importing in _runner.py): else its package alone.
+        if (module && !/^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$/.test(module)) module = String(module).split('.')[0];
+        var name = module && PACKAGES[module.split('.')[0]];
+        // Once per package: one that is there now and still not found stays the program's error.
+        if (!name || asked[name]) return out;
+        asked[name] = true;
+        await prepare({ names: loaded[name] ? [] : [name], modules: [module] }, request);
       }
+    }
+
+    async function once(request) {
       bytes = [];
       cut = false;
       var files = pyodide.toPy(request.files || {});
@@ -297,6 +326,7 @@
           out.cut = true;
         } else if (got[1] != null) out.error = got[1];
         if (got[2] != null) out.files = got[2];
+        if (got[3] != null) out.wanted = got[3];
         return out;
       } catch (e) {
         // The runner itself failed: say so rather than nothing.

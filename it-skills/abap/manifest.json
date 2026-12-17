@@ -1,0 +1,88 @@
+{
+  "key": "f3d2a5b260f9af35d55208a53308fcb6e9413be54626f506ea988cae73783bb1",
+  "versions": {
+    "@abaplint/transpiler": "2.14.32",
+    "@abaplint/core": "2.120.105",
+    "@abaplint/runtime": "2.14.32",
+    "@abaplint/database-sqlite": "2.14.12",
+    "sql.js": "1.17.0",
+    "buffer": "6.0.3",
+    "open-abap-core": "a9acc41662b1b6d7a0d74c0f7b4672cfef56ceef"
+  },
+  "files": {
+    "engine.js": {
+      "bytes": 3417922,
+      "sha256": "6bf2422ae0628694d39918e4024ad50197cf6e93b1d5fae4c66782a14df9df76"
+    },
+    "library.json": {
+      "bytes": 4353263,
+      "sha256": "9538034e79eec90a7294c74586339a009eb4730cddc996fb6ea378e1cf62e081"
+    },
+    "sql-wasm.wasm": {
+      "bytes": 688280,
+      "sha256": "6918fd54c1192011b85af0365a819411285bb5579b9ae6a7308778a1750a2765"
+    },
+    "seal.js": {
+      "bytes": 4265,
+      "sha256": "b81092be39299c7be1257ee0271490c52211ca907193966d033fd2112a0f0ed2"
+    }
+  },
+  "bundled": {
+    "base64-js": {
+      "version": "1.5.1",
+      "license": "MIT"
+    },
+    "ieee754": {
+      "version": "1.2.1",
+      "license": "BSD-3-Clause"
+    },
+    "buffer": {
+      "version": "6.0.3",
+      "license": "MIT"
+    },
+    "@abaplint/core": {
+      "version": "2.120.105",
+      "license": "MIT"
+    },
+    "fast-xml-parser": {
+      "version": "5.12.1",
+      "license": "MIT"
+    },
+    "json5": {
+      "version": "2.2.3",
+      "license": "MIT"
+    },
+    "vscode-languageserver-types": {
+      "version": "3.18.6",
+      "license": "MIT"
+    },
+    "@abaplint/transpiler": {
+      "version": "2.14.32",
+      "license": "MIT"
+    },
+    "source-map": {
+      "version": "0.8.0",
+      "license": "BSD-3-Clause"
+    },
+    "@abaplint/runtime": {
+      "version": "2.14.32",
+      "license": "MIT"
+    },
+    "temporal-polyfill": {
+      "version": "1.0.9",
+      "license": "MIT"
+    },
+    "temporal-utils": {
+      "version": "1.0.5",
+      "license": "MIT"
+    },
+    "sql.js": {
+      "version": "1.17.0",
+      "license": "MIT"
+    },
+    "@abaplint/database-sqlite": {
+      "version": "2.14.12",
+      "license": "MIT"
+    }
+  }
+}

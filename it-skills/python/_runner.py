@@ -191,6 +191,61 @@ async def _asyncio_main(main, *, debug=None, loop_factory=None):
 builtins.__ar = _asyncio_main
 
 
+class _Unloaded(BaseException):
+    """
+    A package the app ships was imported before it was loaded. Not an ImportError, so neither
+    the program nor a package takes it for a package that is missing: the run stops here.
+    """
+
+
+class _Shipped:
+    """
+    The last finder Python asks, so only for a module no other finder found, while a program
+    runs: one of the packages the app ships that is not loaded yet, imported where runner.js
+    could not see it before the run — inside a call of another package (pandas imports scipy
+    for a Spearman correlation, a spline, a window), or by a name built at run time. The run
+    stops; runner.js loads the package, imports what was asked, and runs the program again from
+    the start, as it would have run with the package there.
+    """
+
+    names = frozenset()
+    active = False
+    wanted = None
+
+    @classmethod
+    def find_spec(cls, fullname, path=None, target=None):
+        if not cls.active or path is not None or fullname not in cls.names:
+            return None
+        cls.wanted = _importing(fullname)
+        raise _Unloaded(fullname)
+
+
+def _importing(package):
+    """
+    The whole name that was being imported when `package` was looked for: `scipy.stats` for
+    `from scipy.stats import spearmanr`, which asks for `scipy` first. Python's import frames
+    hold it; runner.js imports it before the next run, so its time is not the program's.
+    """
+    name = package
+    frame = sys._getframe(1)
+    while frame is not None:
+        if frame.f_code.co_filename.startswith("<frozen importlib"):
+            asked = frame.f_locals.get("name")
+            # A module's name only: `import_module` takes any text, and runner.js imports it.
+            if isinstance(asked, str) and asked.startswith(package + ".") and len(asked) > len(name) and all(p.isidentifier() for p in asked.split(".")):
+                name = asked
+        frame = frame.f_back
+    return name
+
+
+def ships(names):
+    """The names a program imports the packages runner.js can load by (`PACKAGES` there)."""
+    _Shipped.names = frozenset(names.to_py() if hasattr(names, "to_py") else names)
+
+
+sys.meta_path.append(_Shipped)
+
+
 # What a program may change for the whole interpreter, as it was before the first one: a run
 # puts it back when it ends, as a new `python` would start with it.
 _ENVIRON = dict(os.environ)
@@ -244,7 +299,25 @@ def _restore_logging():
         table.update(saved)
 
 
+def _restore_pandas():
+    """
+    pandas' options as pandas sets them on import, the defaults it registers: otherwise a
+    program that sets `pd.options.mode.copy_on_write` or a display option sets it for every
+    later run. Only an option a program changed is set back, through pandas' own setter, so
+    that its callback runs too (`compute.use_numexpr` changes pandas' own state); silently, as
+    a deprecated option warns when it is set. Nothing to do until a program imports pandas.
+    """
+    config = sys.modules.get("pandas._config.config")
+    if config is None:
+        return
+    for key, option in list(config._registered_options.items()):
+        root, leaf = config._get_root(key)
+        if root.get(leaf) is not option.defval:
+            config._set_option(key, option.defval, silent=True)
+
+
 def _restore():
+    _restore_pandas()
     _restore_logging()
     warnings.filters[:] = _WARNING_FILTERS
     warnings._filters_mutated()
@@ -481,11 +554,14 @@ async def run(code, filename="solution.py", after=None, files=None, cwd="", coll
     Runs `code` as the program `filename` beside `files`, from the folder `cwd`, then `after` —
     a check's asserts — with the program's names. With `module` (`pkg.app`) it runs as
     `python -m` runs it: its package is imported first, and its relative imports work. Returns
-    (exit status, traceback or None, and with `collect` the folder's files after the run).
+    (exit status, traceback or None, with `collect` the folder's files after the run, and the
+    module of a package the app ships that the run imported before it was loaded, else None:
+    runner.js loads it and runs the program again).
     `source` and `after_source` are the two as written, before runner.js awaited their runs.
     """
     files = files.to_py() if hasattr(files, "to_py") else dict(files or {})
     _prepare(files, filename, cwd or "", module)
+    _Shipped.wanted = None
     names = {"__name__": "__main__", "__builtins__": builtins}
     if filename in files:
         names["__file__"] = os.path.join(APP, filename)
@@ -497,6 +573,7 @@ async def run(code, filename="solution.py", after=None, files=None, cwd="", coll
     # A SystemExit a task of the program raises reaches the event loop: not the host's page.
     loop._system_exit_handler = lambda code: None
     loop._keyboard_interrupt_handler = lambda: None
+    _Shipped.active = True
     try:
         if module:
             package = module.rpartition(".")[0]
@@ -517,6 +594,7 @@ async def run(code, filename="solution.py", after=None, files=None, cwd="", coll
         status, error = 1, shown(e)
     finally:
         await _end_tasks(before)
+        _Shipped.active = False
         loop.set_exception_handler(handler)
         loop.set_task_factory(factory)
         # What the program printed is written where it went, and the output is the run's again.
@@ -534,4 +612,4 @@ async def run(code, filename="solution.py", after=None, files=None, cwd="", coll
         del streams
         sys.stdout.flush()
         sys.stderr.flush()
-    return status, error, (_files() if collect else None)
+    return status, error, (_files() if collect else None), _Shipped.wanted
