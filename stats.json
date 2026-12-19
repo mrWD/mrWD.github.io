@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-18T10:39:43Z",
+  "generated": "2026-12-19T10:09:07Z",
   "note": "Metrics differ per product — see the metric field. Not comparable.",
   "products": {
     "science-timeline": {
@@ -24,13 +24,13 @@
     "langs-db": {
       "clicks": 0,
       "sources": {
-        "self_reported": 129
+        "self_reported": 131
       },
       "store": {
-        "count": 129,
+        "count": 131,
         "metric": "visits"
       },
-      "count": 129,
+      "count": 131,
       "metric": "visits"
     },
     "film-table": {
