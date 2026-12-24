@@ -162,15 +162,14 @@ page itself.
 
 Agent Editor's page is the only one written from data: nine parts of one way, from the task
 to the deploy, each with a few sentences, its pictures and the list of everything the editor
-does there. Its three large screenshots (`code`, `home`, `changes`, PNG) are renders of the
-interface in Chromium at 1280×800, twice the pixels, served by a separate core with the
-practice agent on a small demo project made for the shots. The other twenty-one (JPEG,
-1440×900, twice the pixels) are how the editor's own browser tests leave the page: each test
-drives a core that reaches only stand-ins for GitHub, Docker and the rest, so every issue,
-request, pipeline and service in them is practice data, and nothing of a real project or a
-real conversation. One per appearance (`ae.theme` in the browser's storage picks it). There
-is no release to download yet, so the page's first button goes to the source and the second
-to its own "Run it" section.
+does there. All its screenshots are renders of the interface in Chromium at 1280×800, twice the
+pixels, made by a temporary spec in the editor's own browser tests: each test drives a core
+with the practice agent that reaches only stand-ins for GitHub, Docker and the rest, so every
+issue, request, pipeline and service in them is practice data, and nothing of a real project or
+a real conversation. The three large ones (`code`, `home`, `changes`) are PNG, the other
+twenty-four JPEG. Each is taken twice, the editor set to follow the system's appearance and the
+browser switched between dark and light. There is no release to download yet, so the page's
+first button goes to the source and the second to its own "Run it" section.
 
 ## Running locally
 
