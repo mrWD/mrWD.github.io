@@ -328,6 +328,25 @@ def _restore():
     sys.setrecursionlimit(_RECURSION_LIMIT)
     sys.set_int_max_str_digits(_INT_DIGITS)
     threading.excepthook = _THREAD_HOOK
+    # `patch(…).start()` without its `stop()` would stay on the module it patched.
+    if "unittest.mock" in sys.modules:
+        sys.modules["unittest.mock"].patch.stopall()
+    _restore_django()
+
+
+def _restore_django():
+    """Django as right after its import, without the program's models, settings and database."""
+    if "_django" in sys.modules:
+        # The program's own modules hold its models: they go now, not when the next one starts.
+        for name, module in list(sys.modules.items()):
+            if _from_app(module):
+                del sys.modules[name]
+        sys.modules["_django"].reset()
+
+
+def warm(package):
+    """Loads Django before a program that imports it runs (runner.js): `_django` is imported only then."""
+    importlib.import_module("_django").warm(package)
 
 
 _note_loggers()
@@ -574,6 +593,10 @@ async def run(code, filename="solution.py", after=None, files=None, cwd="", coll
     loop._system_exit_handler = lambda code: None
     loop._keyboard_interrupt_handler = lambda: None
     _Shipped.active = True
+    # The event loop always runs here, so Django would take a plain program for asynchronous code
+    # and refuse its database.
+    if "_django" in sys.modules:
+        os.environ["DJANGO_ALLOW_ASYNC_UNSAFE"] = "true"
     try:
         if module:
             package = module.rpartition(".")[0]

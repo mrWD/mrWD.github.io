@@ -8,6 +8,7 @@
  * What a host gives it (scripts/build-abap-runtime.mjs makes both):
  *  - the engine (engine.js, `AbapEngine`): abaplint's parser and type checker, the transpiler's
  *    parts that turn one object into JavaScript, the runtime, and the SQLite client;
+ *  - `evaluate`, which loads a text as a script, where the engine may be WebKit (`loadModule`);
  *  - the library (library.json): the standard classes (open-abap-core) and the app's own
  *    (runtimes/abap/src — the console of a class run, the training tables) as ABAP sources, for
  *    the type checker, and already transpiled, so that a run transpiles only the learner's files;
@@ -19,12 +20,15 @@
  * from one run to the next (docs/LANGUAGE-PACKS.md, rule 3). A program that never ends is the
  * host's to stop: it replaces the worker or the WebView.
  *
- * A request is `{ files: { name: source }, mode: 'run' | 'test' | 'check' }`; the result is
- * `{ output, status, cut }`. Status: 0; 1 for the program's own failure (a syntax error as
+ * A request is `{ files: { name: source }, mode: 'run' | 'test' | 'check', entry }`; the result is
+ * `{ output, status, cut, at }`. Status: 0; 1 for the program's own failure (a syntax error as
  * `file:line: message`, an uncaught exception as `Runtime error: uncaught exception CX_…`, a failed
  * test); 3 when the transpiler does not run a construct (`not supported by the transpiler: …`) —
  * the runtime's failure, never the learner's. `cut`: the program printed past the limit and was
- * stopped. Plain JavaScript, loaded as a script: it defines `AbapRunner`.
+ * stopped. `at`: `{ file, line }`, the learner's line a runtime error or the first failed test
+ * comes from, when it is known (`placeOf`) — beside the output, which stays the check's. `entry`:
+ * the file whose program to run, when there are several. Plain JavaScript, loaded as a script: it
+ * defines `AbapRunner`.
  */
 (function (root) {
   'use strict';
@@ -42,9 +46,12 @@
    * import("./x.mjs")` asks the loader, its `export {…}` fills the exports. The transpiler writes
    * every module in these few forms (`await import` of a module, a Node module inside a method of
    * the library's network and hashing classes, `export {…}`, a program's `export async function`).
+   * Every line of the module stays the line it was, for the map back to the ABAP. `own`: a
+   * learner's module, whose RAISE statements say where they stand.
    */
-  function compileModule(name, code) {
+  function compileModule(name, code, own, evaluate) {
     var exported = [];
+    if (own) code = markRaises(code);
     var body = code
       .replace(/\bawait import\((["'])([^"']+)\1\)/g, function (_m, _q, spec) {
         return 'await __import(' + JSON.stringify(spec) + ')';
@@ -58,8 +65,85 @@
         return kind + ' ' + id;
       });
     if (exported.length) body += '\nObject.assign(__exports, {' + exported.join(', ') + '});';
-    return new AsyncFunction('__import', '__exports', 'abap', body + '\n//# sourceURL=abap:///' + name);
+    return (evaluate && loadModule(body, evaluate)) || new AsyncFunction('__import', '__exports', 'abap', '__raised', body + '\n//# sourceURL=' + SOURCE + name);
   }
+
+  /**
+   * WebKit (an iPhone's WebView, Safari) tells the place of a frame only in code that was loaded as
+   * a script: a function made from its text is a bare name in its stacks. There the host lends
+   * `evaluate`, which loads a text as a script, and a learner's module is loaded so. Every such
+   * script has the page's address, so the module is told by its lines: it is pushed down by
+   * `SCRIPT_LINES` for each module loaded before it. Null when the engine refuses the text.
+   */
+  function loadModule(body, evaluate) {
+    var base = SCRIPT_LINES * (scripts.length + 1);
+    try {
+      evaluate('\n'.repeat(base - 1) + 'globalThis.__abapModule = async function (__import, __exports, abap, __raised) {\n' + body + '\n};');
+      return root.__abapModule || null;
+    } catch (e) {
+      return null;
+    } finally {
+      delete root.__abapModule;
+    }
+  }
+
+  /** More lines than any script of the runtime has. */
+  var SCRIPT_LINES = 100000;
+  /** The learner's modules of this run loaded as scripts, by name, in order. */
+  var scripts = [];
+
+  /** The name a module's code is compiled under, and so the file its stack frames name. */
+  var SOURCE = 'abap:///';
+
+  /**
+   * Every RAISE of a learner's module (`throw …;` on a line of its own, never the `throw e;` that
+   * passes an exception on from a CATCH) tells `__raised` its generated line: an exception object
+   * may be made long before it is raised, so its stack does not say where RAISE stands.
+   */
+  function markRaises(code) {
+    return code
+      .split('\n')
+      .map(function (text, i) {
+        var m = /^(\s*)throw (.+);$/.exec(text);
+        return m && m[2] !== 'e' ? m[1] + 'throw __raised(' + m[2] + ', ' + (i + 1) + ');' : text;
+      })
+      .join('\n');
+  }
+
+  /**
+   * The places of a stack that are in transpiled modules, nearest first. V8 writes
+   * `at half (abap:///zlesson.prog.mjs:41:12)`; WebKit `half@file:///…/abap-host.html:200039:12` for
+   * a module loaded as a script (`loadModule`), here with its own line. A class's JavaScript
+   * constructor is left out: for an exception of the learner's own class WebKit counts it in, and
+   * it is no line of the learner's.
+   */
+  function frames(stack) {
+    var out = [];
+    String(stack || '')
+      .split('\n')
+      .forEach(function (text) {
+        var m = /abap:\/\/\/(.+?):(\d+)(?::\d+)?\)?\s*$/.exec(text);
+        if (m && !/^\s*at new /.test(text)) out.push({ module: m[1], line: Number(m[2]) - headLines });
+        var s = m ? null : /^(?:async )?([#\w$]*)@.*?:(\d{6,})(?::\d+)?\s*$/.exec(text);
+        var name = s && scripts[Math.floor(Number(s[2]) / SCRIPT_LINES) - 1];
+        if (name) out.push({ fn: s[1], module: name, line: Number(s[2]) % SCRIPT_LINES });
+      });
+    return out;
+  }
+
+  /** Lines the engine counts before a function's body made from its text, measured once: two by the specification. */
+  var headLines = 0;
+  /** Whether the engine tells the place of code in a function made from its text (WebKit does not). */
+  var placed = false;
+  (function () {
+    try {
+      new Function('throw new Error("probe");\n//# sourceURL=' + SOURCE + 'probe')();
+    } catch (e) {
+      var at = frames(e.stack)[0];
+      placed = !!at;
+      headLines = at ? at.line - 1 : 2;
+    }
+  })();
 
   /** The abapGit name a file of a lesson stands for, from its code when its name does not say. */
   function objectFile(name, code) {
@@ -116,8 +200,13 @@
 
   function create(E, library, options) {
     var sql = options.sql;
+    // Lent by a host whose engine may be WebKit, used only where it is (`loadModule`).
+    var evaluate = placed ? undefined : options.evaluate;
     var outputLimit = options.outputLimit || OUTPUT_LIMIT;
-    var transpilerOptions = { ignoreSourceMap: true, addCommonJS: true, unknownTypes: 'compileError', sharedTypeFactories: true };
+    // With its source maps: they lead from a runtime error back to the learner's line (`placeOf`).
+    var transpilerOptions = { ignoreSourceMap: false, addCommonJS: true, unknownTypes: 'compileError', sharedTypeFactories: true };
+    // A learner's method may be many of the library's calls away from where an error was made (V8 keeps ten).
+    Error.stackTraceLimit = 100;
 
     var reg = new E.abaplint.Registry(checkerConfig(E));
     var libraryFiles = new Set();
@@ -187,6 +276,8 @@
       var layout = new E.OutputLayout(reg);
       var seen = new Set();
       var modules = new Map();
+      var maps = new Map();
+      scripts = [];
       var ddic = false;
       var O = E.abaplint.Objects;
       learnerFiles.forEach(function (f) {
@@ -207,16 +298,67 @@
         if (obj instanceof O.Table || obj instanceof O.View || obj instanceof O.DataDefinition) ddic = true;
         made.forEach(function (o) {
           var name = layout.file(o.object, o.filename);
-          modules.set(name, compileModule(name, o.chunk.getCode()));
+          modules.set(name, compileModule(name, o.chunk.getCode(), true, evaluate));
+          scripts.push(name);
+          maps.set(name, o.chunk.mappings);
         });
       });
       // A table or view of the lesson's own: the database is made from the registry, as the transpiler makes it.
       var schema = ddic ? new E.DatabaseSetup(reg).run(transpilerOptions).schemas.sqlite : library.schema;
-      return { modules: modules, schema: schema };
+      return { modules: modules, maps: maps, schema: schema };
+    }
+
+    /**
+     * The ABAP file and row a generated line of a learner's module comes from: where its statement
+     * begins. A statement starts a line of the module, so the mappings of that line — or, for a
+     * line without any, of the nearest one before it — are inside the statement, and abaplint knows
+     * where that begins (in a chain — `DATA: a, b` — every part begins at its first word, so there
+     * the mapped row stands). The column is not asked: engines count it differently.
+     */
+    function original(mappings, line) {
+      var best;
+      (mappings || []).forEach(function (m) {
+        var at = m.generated.line;
+        if (at > line || (best && at < best.generated.line)) return;
+        if (!best || at > best.generated.line || m.original.line < best.original.line) best = m;
+      });
+      if (!best) return undefined;
+      var row = best.original.line;
+      var file = reg.getFileByName(best.source);
+      var obj = file && reg.findObjectForFile(file);
+      var abapFile = obj instanceof E.abaplint.ABAPObject ? obj.getABAPFileByName(best.source) : undefined;
+      var place = new E.abaplint.Position(row, best.original.column + 1);
+      var statement = abapFile && abapFile.getStatements().find(function (s) {
+        return !s.getColon() && !place.isBefore(s.getStart()) && !place.isAfter(s.getEnd());
+      });
+      return { filename: best.source, row: statement ? statement.getStart().getRow() : row };
+    }
+
+    /**
+     * Where in the learner's ABAP an error comes from, `{ file, line }`: the RAISE that raised it,
+     * else the nearest of the learner's lines on its stack — a division in their method, their call
+     * of a standard class that failed inside. Undefined when neither says: JavaScriptCore keeps no
+     * frames across an `await`. `raises`: what the run's RAISE statements told of themselves.
+     */
+    function placeOf(e, own, project, raises) {
+      if (!e || typeof e !== 'object') return undefined;
+      var found = raises.get(e);
+      if (!found) {
+        var classes = new Set();
+        for (var c = e.constructor; typeof c === 'function' && c.name; c = Object.getPrototypeOf(c)) classes.add(c.name);
+        found = frames(e.stack).find(function (f) {
+          return own.modules.has(f.module) && !classes.has(f.fn);
+        });
+      }
+      var at = found && original(own.maps.get(found.module), found.line);
+      var file = at && project.find(function (p) {
+        return p.filename === at.filename.toLowerCase();
+      });
+      return file ? { file: file.name, line: Math.max(1, at.row - file.shift) } : undefined;
     }
 
     /** Every module of the library and the learner's, evaluated anew for this run's runtime. */
-    async function instantiate(abap, own) {
+    async function instantiate(abap, own, raises) {
       var cache = new Map();
       function load(spec) {
         var key = decodeURIComponent(String(spec).replace(/^\.\//, ''));
@@ -226,7 +368,10 @@
         // A Node module (crypto, http, zlib): the library's network and hashing classes reach for one.
         if (!fn) return Promise.reject(new Error(/\.mjs$/.test(key) ? 'module not found: ' + key : key + ' is not available to a program here'));
         var exports = {};
-        loaded = fn(load, exports, abap).then(function () {
+        loaded = fn(load, exports, abap, function (e, line) {
+          if (e && typeof e === 'object') raises.set(e, { module: key, line: line });
+          return e;
+        }).then(function () {
           return exports;
         });
         cache.set(key, loaded);
@@ -264,7 +409,11 @@
       return { abap: abap, state: state };
     }
 
-    async function runProgram(abap, load, project) {
+    async function runProgram(abap, load, files, entry) {
+      // The file asked for, else the first program, else the first class that is a console application.
+      var project = entry === undefined ? files : files.filter(function (p) {
+        return p.name === entry;
+      });
       var prog = project.find(function (p) {
         return /\.prog\.abap$/.test(p.filename);
       });
@@ -284,8 +433,9 @@
     }
 
     /** Every test method of every test class: one line each and a summary. */
-    async function runTests(load, project) {
+    async function runTests(load, project, place) {
       var lines = [];
+      var at;
       var failed = 0;
       var total = 0;
       for (var p of project) {
@@ -315,6 +465,7 @@
             } catch (e) {
               if (e instanceof OutputCut) throw e;
               failed++;
+              if (failed === 1) at = place(e);
               lines.push('FAIL ' + id + ': ' + failure(e));
             }
           }
@@ -323,11 +474,16 @@
       }
       if (!total) throw new NothingToRun('no test method (FOR TESTING) to run');
       lines.push(total + ' test' + (total === 1 ? '' : 's') + ', ' + failed + ' failed');
-      return { lines: lines, failed: failed };
+      return { lines: lines, failed: failed, at: at };
     }
 
     function NothingToRun(message) {
       this.message = message;
+    }
+
+    function withPlace(result, at) {
+      if (at) result.at = at;
+      return result;
     }
 
     async function run(request) {
@@ -341,7 +497,7 @@
           var filename = objectFile(name.split('/').pop(), contents);
           // A report needs its REPORT statement for abaplint; a lesson's program may start without one.
           var prog = /\.prog\.abap$/.test(filename) && !/^\s*(REPORT|PROGRAM)\b/im.test(contents);
-          return { filename: filename, contents: prog ? 'REPORT ' + filename.split('.')[0] + '.\n' + contents : contents, shift: prog ? 1 : 0 };
+          return { name: name, filename: filename, contents: prog ? 'REPORT ' + filename.split('.')[0] + '.\n' + contents : contents, shift: prog ? 1 : 0 };
         })
         // By name, as the check reads a folder: which program runs, when there are two, is the same.
         .sort(function (a, b) {
@@ -387,18 +543,22 @@
       var printed = function () {
         return abap.console.get();
       };
+      var raises = new WeakMap();
+      var place = function (e) {
+        return placeOf(e, t, project, raises);
+      };
       try {
-        var load = await instantiate(abap, t.modules);
+        var load = await instantiate(abap, t.modules, raises);
         if (mode === 'test') {
-          var tests = await runTests(load, project);
-          return { output: printed() + (printed() ? '\n' : '') + tests.lines.join('\n') + '\n', status: tests.failed ? 1 : 0 };
+          var tests = await runTests(load, project, place);
+          return withPlace({ output: printed() + (printed() ? '\n' : '') + tests.lines.join('\n') + '\n', status: tests.failed ? 1 : 0 }, tests.at);
         }
-        await runProgram(abap, load, project);
+        await runProgram(abap, load, project, request.entry);
         return { output: printed() + (printed() ? '\n' : ''), status: 0 };
       } catch (e) {
         if (e instanceof OutputCut || r.state.cut) return { output: printed(), status: 1, cut: true };
         if (e instanceof NothingToRun) return { output: printed() + e.message + '\n', status: UNSUPPORTED };
-        return { output: printed() + '\n' + dump(e) + '\n', status: unsupported(e) ? UNSUPPORTED : 1 };
+        return withPlace({ output: printed() + '\n' + dump(e) + '\n', status: unsupported(e) ? UNSUPPORTED : 1 }, place(e));
       } finally {
         if (root.abap === abap) root.abap = undefined;
       }

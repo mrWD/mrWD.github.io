@@ -8,7 +8,7 @@
  * neural voice's model (Hugging Face): the app keeps it in a cache of its own (`neural-voice-*`,
  * src/components/listen/neural/files.web.ts), which this worker neither fills nor deletes.
  */
-var BUILD = 'd7a89b5a-20261217103205';
+var BUILD = '9d4ffb9e-20261228104601';
 var CACHE = 'it-skills-' + BUILD;
 var SCOPE = new URL(self.registration.scope).pathname;
 

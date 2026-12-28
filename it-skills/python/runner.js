@@ -5,20 +5,22 @@
  * course checks. Plain JavaScript, loaded as a script: it defines `PythonRunner`.
  *
  * The rules themselves are Python, in the files beside this one: `_runner.py` (how a program
- * runs) and `pytest.py` (a small pytest). They are installed in the runtime's site-packages.
+ * runs), `_django.py` (Django between two runs) and `pytest.py` (a small pytest). They are installed in the runtime's site-packages.
  */
 (function (root) {
   'use strict';
 
-  var MODULES = ['_runner.py', 'pytest.py'];
+  var MODULES = ['_runner.py', '_django.py', 'pytest.py'];
 
   /**
    * What a program may import beyond the standard library, by the name it imports: the packages
    * that ship with the app (plugins/with-python.js), loaded from beside the runtime the first
    * time a program needs one. Their own dependencies come with them, by Pyodide's lock file.
-   * jinja2 and markupsafe arrived in build 19 (`PYTHON_PACKAGE_SINCE` in src/engine/since.ts).
+   * jinja2 and markupsafe arrived in build 19, yaml (PyYAML) in build 24, Django with what it
+   * needs — sqlite3 among it — and Django REST Framework in build 26 (`PYTHON_PACKAGE_SINCE` in
+   * src/engine/since.ts).
    */
-  var PACKAGES = { numpy: 'numpy', pandas: 'pandas', sklearn: 'scikit-learn', scipy: 'scipy', jinja2: 'jinja2', markupsafe: 'markupsafe' };
+  var PACKAGES = { numpy: 'numpy', pandas: 'pandas', sklearn: 'scikit-learn', scipy: 'scipy', jinja2: 'jinja2', markupsafe: 'markupsafe', yaml: 'pyyaml', sqlite3: 'sqlite3', django: 'django', asgiref: 'asgiref', sqlparse: 'sqlparse', rest_framework: 'djangorestframework' };
 
   /**
    * The most a run may print, in bytes (`PYTHON_OUTPUT_LIMIT` in src/engine/runners/python.ts,
@@ -270,7 +272,10 @@
         // program's import finds the module ready, and its time is its own work.
         want.modules.forEach(function (module) {
           try {
-            pyodide.runPython('import ' + module);
+            // Django's own is not imported alone: a site needs most of it, and half of what it
+            // imports depends on the program's settings (`warm` in _django.py).
+            if (/^(django|rest_framework)\b/.test(module)) runner.warm(module.split('.')[0]);
+            else pyodide.runPython('import ' + module);
             loaded[module] = true;
           } catch (e) {
             // A module that is not there: the program's own import reports it.

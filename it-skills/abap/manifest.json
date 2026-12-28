@@ -11,8 +11,8 @@
   },
   "files": {
     "engine.js": {
-      "bytes": 3417922,
-      "sha256": "6bf2422ae0628694d39918e4024ad50197cf6e93b1d5fae4c66782a14df9df76"
+      "bytes": 3418326,
+      "sha256": "a3d8fddcb084c7fb7fdcfed55b1b161a415490326355837cb9474a8990fabdbb"
     },
     "library.json": {
       "bytes": 4353263,
@@ -45,7 +45,7 @@
       "license": "MIT"
     },
     "fast-xml-parser": {
-      "version": "5.12.1",
+      "version": "5.12.2",
       "license": "MIT"
     },
     "json5": {
